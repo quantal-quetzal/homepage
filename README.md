@@ -2,6 +2,8 @@
 
 # Homepage
 
+The [personal training toolkit](training/README.md) contains the Felix wordmark, printable session plan and German invoice generator.
+
 ## Development
 
 ```sh
