@@ -17,7 +17,7 @@ export default function PublicationPage({
         <nav className="mx-auto flex h-16 max-w-[72rem] items-center justify-between px-5 sm:px-8">
           <Link
             className="inline-flex items-center gap-2 text-sm font-bold text-[#153b32] no-underline transition-colors hover:text-[#397967]"
-            to="/personal-training"
+            to="/personal-training/"
           >
             <ArrowLeft aria-hidden="true" size={17} />
             Personal Training
@@ -114,7 +114,7 @@ export default function PublicationPage({
           </p>
           <Link
             className="group mt-3 inline-flex max-w-2xl items-center gap-3 text-xl font-bold text-[#153b32] no-underline"
-            to={relatedPublication.path}
+            to={`${relatedPublication.path}/`}
           >
             {relatedPublication.title}
             <ArrowUpRight

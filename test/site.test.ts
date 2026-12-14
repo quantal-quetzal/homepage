@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { createServer } from "vite";
+import { build, createServer } from "vite";
 import type { ViteDevServer } from "vite";
 import type { router as appRouter } from "../src/router";
 
@@ -37,8 +39,8 @@ test("the profile chooser links to both sections", async () => {
   const html = await renderRoute("/");
 
   assert.match(html, /aria-label="Profil auswählen"/);
-  assert.match(html, /href="\/software"/);
-  assert.match(html, /href="\/personal-training"/);
+  assert.match(html, /href="\/software\/"/);
+  assert.match(html, /href="\/personal-training\/"/);
 });
 
 test("training plans include triathlon and external reviews load on demand", async () => {
@@ -62,7 +64,7 @@ test("the personal-training route exposes both trainer papers", async () => {
   assert.match(html, /Trainer-B-Hausarbeit · 17\. August 2026 · PDF/);
   assert.match(
     html,
-    /href="\/publikationen\/drop-out-nachwuchsleistungssport"/,
+    /href="\/publikationen\/drop-out-nachwuchsleistungssport\/"/,
   );
   assert.match(html, /Leistungskontrolle im Rettungssport/);
   assert.match(
@@ -71,7 +73,7 @@ test("the personal-training route exposes both trainer papers", async () => {
   );
   assert.match(
     html,
-    /href="\/publikationen\/leistungskontrolle-im-rettungssport"/,
+    /href="\/publikationen\/leistungskontrolle-im-rettungssport\/"/,
   );
 });
 
@@ -133,19 +135,21 @@ test("route metadata has canonical URLs and localized copy", async () => {
     "/publikationen/drop-out-nachwuchsleistungssport",
   );
 
-  assert.equal(software.canonicalUrl, "https://www.felix-gehring.de/software");
+  assert.equal(software.canonicalUrl, "https://www.felix-gehring.de/software/");
   assert.equal(software.lang, "en");
   assert.match(software.title, /Software Developer/);
   assert.equal(
     training.canonicalUrl,
-    "https://www.felix-gehring.de/personal-training",
+    "https://www.felix-gehring.de/personal-training/",
   );
   assert.equal(training.lang, "de");
-  assert.match(training.description, /Schwimmen, Kraft und Athletik/);
+  assert.match(training.title, /Schwimmtraining.*Ochtrup/);
+  assert.match(training.description, /Schwimmtechnik/);
+  assert.deepEqual(getSeoMetadata("/personal-training/index.html"), training);
   assert.equal(publication.type, "article");
   assert.equal(
     publication.canonicalUrl,
-    "https://www.felix-gehring.de/publikationen/drop-out-nachwuchsleistungssport",
+    "https://www.felix-gehring.de/publikationen/drop-out-nachwuchsleistungssport/",
   );
   assert.equal(
     publication.imageUrl,
@@ -154,12 +158,37 @@ test("route metadata has canonical URLs and localized copy", async () => {
   assert.match(publication.title, /Drop-out im Nachwuchsleistungssport/);
 });
 
-test("the production build prerenders metadata for shareable routes", async () => {
-  const config = await readFile("vite.config.ts", "utf8");
-  const netlify = await readFile("netlify.toml", "utf8");
+test("the build serves the training content and sitemap without JavaScript", async (t) => {
+  const outDir = await mkdtemp(join(tmpdir(), "homepage-test-"));
+  t.after(() => rm(outDir, { recursive: true, force: true }));
+  await build({ build: { outDir }, logLevel: "error" });
 
-  assert.match(config, /socialRouteDocuments\(\)/);
-  assert.match(config, /getSeoMetadata, socialRoutes/);
+  const html = await readFile(join(outDir, "personal-training/index.html"), "utf8");
+  const url = "https://www.felix-gehring.de/personal-training/";
+  assert.ok(html.includes(`rel="canonical" href="${url}"`));
+  assert.ok(html.includes(`property="og:url" content="${url}"`));
+  assert.match(html, /<h1>.*Ochtrup.*<\/h1>/s);
+  assert.match(html, /<main>.*mailto:fit@felix-gehring.de.*<\/main>/s);
+  assert.doesNotMatch(html, /Start ins neue Jahr|widget\.js/);
+
+  const data = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)]
+    .map((match) => JSON.parse(match[1]!));
+  const person = data.find((item) => item["@type"] === "Person");
+  const page = data.find((item) => item["@type"] === "WebPage");
+  assert.equal(page["@id"], url);
+  assert.equal(page.mainEntity["@type"], "Service");
+  assert.equal(page.mainEntity.provider["@id"], person["@id"]);
+
+  const sitemap = await readFile(join(outDir, "sitemap.xml"), "utf8");
+  const { getSeoMetadata, socialRoutes } = await vite.ssrLoadModule("/src/seo.ts");
+  for (const route of ["/", ...socialRoutes]) {
+    const { canonicalUrl } = getSeoMetadata(route);
+    assert.ok(sitemap.includes(`<loc>${canonicalUrl}</loc>`));
+  }
+});
+
+test("Netlify routes resolve to generated documents", async () => {
+  const netlify = await readFile("netlify.toml", "utf8");
   assert.match(netlify, /from = "\/software"/);
   assert.match(netlify, /to = "\/software\/index\.html"/);
   assert.match(netlify, /from = "\/personal-training"/);

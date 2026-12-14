@@ -16,28 +16,16 @@ Create the production build with `pnpm build` and preview it locally with
 
 ## Social metadata and static route documents
 
-This site is a client-rendered React single-page application. Browsers execute
-React and receive route-specific metadata from `src/components/Seo.tsx`, but
-many social crawlers do not execute JavaScript. If every URL returned the base
-`index.html`, links to `/software`, `/personal-training`, and the publication
-pages would all receive the homepage's Open Graph preview.
+The Vite plugin in `vite.config.ts` generates an HTML document for each
+shareable route and a sitemap using the same canonical URLs. Netlify serves
+directory URLs with a trailing slash. The homepage supplies the template for
+the route metadata and the shared Person identifier.
 
-The `socialRouteDocuments` build plugin in `vite.config.ts` solves this without
-adding server-side rendering:
-
-1. Vite builds the normal application and writes `dist/index.html`.
-2. The plugin reads that built document, applies the metadata returned by
-   `getSeoMetadata()` for every entry in `socialRoutes`, and writes a document
-   below the corresponding route. For example, `/software` becomes
-   `dist/software/index.html`.
-3. The explicit rewrites in `netlify.toml` serve those generated documents with
-   a `200` response before the final SPA fallback is considered.
-4. The generated document still loads the same React bundle, so users see the
-   normal application while crawlers can read the correct metadata immediately.
-
-The generated route documents are build artifacts and should not be committed.
-The homepage metadata remains directly in `index.html`, which acts as both the
-default crawler document and the template used by the build plugin.
+The training page also includes the full React markup at build time.
+`src/prerender.tsx` loads it with an in-memory router. The browser hydrates
+that markup and applies seasonal wording after the first render. Keep the
+initial render independent of the build date and browser-only state.
+Other routes render on the client. No production Node server is required.
 
 ### Adding a shareable route
 

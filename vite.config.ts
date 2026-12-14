@@ -2,7 +2,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { defineConfig, type Plugin } from "vite";
+import { createServer, defineConfig, type Plugin } from "vite";
 import { getSeoMetadata, socialRoutes } from "./src/seo.ts";
 
 // Social crawlers commonly read the initial HTML without executing React. This
@@ -73,9 +73,36 @@ function socialRouteDocuments(): Plugin {
     configResolved(config) {
       outputDirectory = resolve(config.root, config.build.outDir);
     },
-    closeBundle() {
+    async closeBundle() {
       // Start with Vite's final HTML so hashed asset URLs remain correct.
       const baseHtml = readFileSync(resolve(outputDirectory, "index.html"), "utf8");
+
+      const server = await createServer({
+        configFile: false,
+        appType: "custom",
+        optimizeDeps: { noDiscovery: true },
+        server: { middlewareMode: true, ws: false },
+      });
+      let training: string;
+      try {
+        const { renderTrainingPage } = await server.ssrLoadModule("/src/prerender.tsx");
+        training = await renderTrainingPage();
+      } finally {
+        await server.close();
+      }
+
+
+      const urls = ["/", ...socialRoutes].map((route) =>
+        `  <url><loc>${escapeAttribute(getSeoMetadata(route).canonicalUrl)}</loc></url>`
+      );
+      writeFileSync(
+        resolve(outputDirectory, "sitemap.xml"),
+        `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.join("\n")}
+</urlset>
+`,
+      );
 
       for (const pathname of socialRoutes) {
         const outputPath = resolve(
@@ -84,7 +111,15 @@ function socialRouteDocuments(): Plugin {
           "index.html",
         );
         mkdirSync(dirname(outputPath), { recursive: true });
-        writeFileSync(outputPath, renderRouteDocument(baseHtml, pathname));
+        let html = renderRouteDocument(baseHtml, pathname);
+        if (pathname === "/personal-training") {
+          html = html.replace(
+            '<div id="root"></div>',
+            () => `<div id="root">${training}</div>`,
+          );
+          if (!html.includes("<h1")) throw new Error("Missing training page content");
+        }
+        writeFileSync(outputPath, html);
       }
     },
   };

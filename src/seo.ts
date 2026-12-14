@@ -45,9 +45,9 @@ const routeMetadata: Record<string, RouteMetadata> = {
     path: "/software",
   },
   "/personal-training": {
-    title: "Felix Gehring | Personal Trainer in Ochtrup",
+    title: "Schwimmtraining & Personal Training in Ochtrup | Felix Gehring",
     description:
-      "Personal Training für Schwimmen, Kraft und Athletik in Ochtrup mit Felix Gehring. Individuelle Trainingspläne für Einstieg und Triathlon.",
+      "Individuelles Schwimmtraining in Ochtrup und Umgebung mit Felix Gehring. Schwimmtechnik verbessern, Kraft aufbauen und für den Triathlon trainieren.",
     lang: "de",
     locale: "de_DE",
     path: "/personal-training",
@@ -72,7 +72,7 @@ export const socialRoutes = Object.keys(routeMetadata).filter(
 );
 
 function normalizePath(pathname: string) {
-  if (pathname === "/index.html") return "/";
+  pathname = pathname.replace(/\/index\.html$/, "/");
   return pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname;
 }
 
@@ -82,7 +82,7 @@ export function getSeoMetadata(pathname = "/"): SeoMetadata {
 
   return {
     ...metadata,
-    canonicalUrl: `${siteUrl}${metadata.path}`,
+    canonicalUrl: `${siteUrl}${metadata.path === "/" ? "/" : metadata.path + "/"}`,
     imageUrl: socialImageUrl,
     imageAlt: socialImageAlt,
     type: metadata.type ?? "profile",

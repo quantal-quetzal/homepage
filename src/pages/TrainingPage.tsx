@@ -2,6 +2,8 @@ import { ArrowLeft, ArrowUpRight, MapPin } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import PersonalFitnessWidget from "../components/PersonalFitnessWidget";
 import { publications } from "../data/publications";
+import { getSeoMetadata, siteUrl } from "../seo";
+import { useEffect, useState } from "react";
 import useFavicon from "../hooks/useFavicon";
 
 const profileUrl =
@@ -15,16 +17,46 @@ const examContactUrl =
 const barbellTrainingUrl =
   "https://www.trainerakademie-koeln.de/ausbildungen/langhanteltrainerinnenausbildung";
 
+const { canonicalUrl, title } = getSeoMetadata("/personal-training");
+const trainingSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": canonicalUrl,
+  name: title,
+  inLanguage: "de",
+  isPartOf: { "@type": "WebSite", "@id": siteUrl + "/" },
+  mainEntity: {
+    "@type": "Service",
+    "@id": canonicalUrl + "#training",
+    name: "Personal Training in Ochtrup und Umgebung",
+    serviceType: ["Schwimmtraining", "Kraft- und Athletiktraining", "Trainingsplanung für Triathlon"],
+    areaServed: { "@type": "City", name: "Ochtrup" },
+    provider: {
+      "@type": "Person",
+      "@id": siteUrl + "/#felix",
+      name: "Felix Gehring",
+      email: "fit@felix-gehring.de",
+      image: siteUrl + "/imgs/felix-gehring-personal-trainer.webp",
+      sameAs: profileUrl,
+    },
+  },
+};
+
 export default function TrainingPage() {
   useFavicon("/favicons/fit.svg");
-  const month = new Date().getMonth();
-  const newYear = month === 11 || month === 0;
+  // Keep the static HTML evergreen between deployments.
+  const [newYear, setNewYear] = useState(false);
+  useEffect(() => {
+    const month = new Date().getMonth();
+    setNewYear(month === 11 || month === 0);
+  }, []);
 
   return (
     <div className="min-h-screen bg-[#f6f8f2] text-[#13251f]">
+      <script type="application/ld+json">{JSON.stringify(trainingSchema)}</script>
       <header className="absolute inset-x-0 top-0 z-20">
         <nav className="mx-auto flex max-w-[76rem] items-center justify-between px-5 py-5 text-sm font-bold sm:px-8">
-          <Link className="text-[#153b32] no-underline" to="/personal-training">
+          <Link className="text-[#153b32] no-underline" to="/personal-training/">
             Felix Gehring · Personal Training
           </Link>
           <Link
@@ -41,11 +73,13 @@ export default function TrainingPage() {
         <section className="bg-[#dce9dc]">
           <div className="mx-auto grid min-h-[68svh] w-full max-w-[76rem] items-center gap-12 px-5 pb-16 pt-28 sm:px-8 md:grid-cols-[minmax(0,1fr)_18rem] md:py-28 lg:gap-24">
             <div className="max-w-2xl">
-              <p className="mb-4 text-sm font-bold uppercase tracking-[0.12em] text-[#2b6655]">
-                Personal Training · Ochtrup & Umgebung
-              </p>
-              <h1 className="text-4xl font-bold leading-tight text-[#153b32] sm:text-5xl">
-                Dein Ziel gibt die Richtung vor.
+              <h1>
+                <span className="mb-4 block text-sm font-bold uppercase tracking-[0.12em] text-[#2b6655]">
+                  Personal Training · Ochtrup & Umgebung
+                </span>
+                <span className="block text-4xl font-bold leading-tight text-[#153b32] sm:text-5xl">
+                  Dein Ziel gibt die Richtung vor.
+                </span>
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#36564d] sm:text-xl">
                 Schwimmtraining, Kraft und Athletik vom Einstieg bis zum
@@ -73,6 +107,7 @@ export default function TrainingPage() {
               className="mx-auto aspect-square w-48 rounded-full object-cover object-[center_22%] sm:w-56 md:w-full"
               src="/imgs/felix-gehring-personal-trainer.webp"
               alt="Felix Gehring, Personal Trainer in Ochtrup und Umgebung"
+              fetchPriority="high"
               width="700"
               height="932"
             />
@@ -172,7 +207,7 @@ export default function TrainingPage() {
               </p>
               <div className="grid gap-10 sm:grid-cols-2 sm:gap-0">
                 <article className="sm:pr-10">
-                  <h3 className="text-2xl font-bold">Im Wasser</h3>
+                  <h3 className="text-2xl font-bold">Schwimmtraining</h3>
                   <p className="mt-4 text-lg leading-relaxed text-[#445c54]">
                     Wir arbeiten präzise an Technik, Wassergefühl und
                     Sicherheit. Du verstehst nicht nur, was du verändern sollst,
@@ -180,7 +215,7 @@ export default function TrainingPage() {
                   </p>
                 </article>
                 <article className="border-t border-[#cbd6cf] pt-10 sm:border-l sm:border-t-0 sm:pl-10 sm:pt-0">
-                  <h3 className="text-2xl font-bold">An Land</h3>
+                  <h3 className="text-2xl font-bold">Kraft & Athletik</h3>
                   <p className="mt-4 text-lg leading-relaxed text-[#445c54]">
                     Krafttraining, Langhantel und Kettlebell ergänzen das
                     Training dort, wo sie dich belastbarer machen und dein
@@ -310,7 +345,7 @@ export default function TrainingPage() {
                 <div className="mt-7 border-t border-[#cbd6cf]">
                   <Link
                     className="group flex items-start justify-between gap-6 border-b border-[#cbd6cf] py-5 text-[#153b32] no-underline"
-                    to={publications.dropout.path}
+                    to={`${publications.dropout.path}/`}
                   >
                     <span>
                       <span className="block font-bold group-hover:underline">
@@ -328,7 +363,7 @@ export default function TrainingPage() {
                   </Link>
                   <Link
                     className="group flex items-start justify-between gap-6 border-b border-[#cbd6cf] py-5 text-[#153b32] no-underline"
-                    to={publications.performance.path}
+                    to={`${publications.performance.path}/`}
                   >
                     <span>
                       <span className="block font-bold group-hover:underline">
@@ -351,9 +386,9 @@ export default function TrainingPage() {
             <div className="grid gap-8 pt-10 lg:grid-cols-[0.82fr_1.18fr] lg:gap-24">
               <div className="flex items-center gap-3 text-[#397967]">
                 <MapPin aria-hidden="true" size={22} />
-                <p className="text-sm font-bold uppercase tracking-[0.12em]">
+                <h2 className="text-sm font-bold uppercase tracking-[0.12em]">
                   Training & Kontakt
-                </p>
+                </h2>
               </div>
               <div className="grid gap-8 sm:grid-cols-[1fr_auto] sm:items-start">
                 <p className="max-w-xl text-lg leading-relaxed text-[#445c54]">

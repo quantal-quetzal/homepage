@@ -2,7 +2,7 @@ import { ArrowRight, Code2, Dumbbell, type LucideIcon } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
 interface ProfileChoice {
-  to: "/software" | "/personal-training";
+  to: "/software/" | "/personal-training/";
   eyebrow: string;
   title: string;
   description: string;
@@ -15,7 +15,7 @@ interface ProfileChoice {
 
 const choices = [
   {
-    to: "/software",
+    to: "/software/",
     eyebrow: "IT-Beratung & Entwicklung",
     title: "Softwareentwickler",
     description: "TypeScript, React, Java, AWS und AI-Integration.",
@@ -26,7 +26,7 @@ const choices = [
     side: "software",
   },
   {
-    to: "/personal-training",
+    to: "/personal-training/",
     eyebrow: "Personal Training",
     title: "Trainer",
     description: "DOSB-Trainer B Leistungssport · Rettungssport. Schwimmen, Kraft und Athletik.",

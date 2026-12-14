@@ -73,7 +73,7 @@ export default function PersonalFitnessWidget() {
             </p>
             <button
               type="button"
-              className="mt-5 cursor-pointer border border-[#153b32] bg-[#153b32] px-5 py-3 font-bold text-white transition hover:bg-transparent hover:text-[#153b32]"
+              className="requires-js mt-5 cursor-pointer border border-[#153b32] bg-[#153b32] px-5 py-3 font-bold text-white transition hover:bg-transparent hover:text-[#153b32]"
               onClick={() => setEnabled(true)}
             >
               Bewertungen laden

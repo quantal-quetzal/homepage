@@ -73,7 +73,7 @@ const routeTree = rootRoute.addChildren([
   legacyIndexRoute,
 ]);
 
-export const router = createRouter({ routeTree });
+export const router = createRouter({ routeTree, trailingSlash: "preserve" });
 
 declare module "@tanstack/react-router" {
   interface Register {
