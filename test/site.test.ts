@@ -41,6 +41,18 @@ test("the profile chooser links to both sections", async () => {
   assert.match(html, /href="\/personal-training"/);
 });
 
+test("training plans include triathlon and external reviews load on demand", async () => {
+  const html = await renderRoute("/personal-training");
+
+  assert.match(html, /href="#trainingsplaene"/);
+  assert.match(html, /id="trainingsplaene"/);
+  assert.match(html, /Triathlon/);
+  assert.match(html, /#review-71531/);
+  assert.match(html, /mailto:fit@felix-gehring.de\?subject=Anfrage%20Trainingsplan/);
+  assert.match(html, /Bewertungen laden/);
+  assert.doesNotMatch(html, /src="https:\/\/www.personalfitness.de/);
+});
+
 test("the personal-training route exposes both trainer papers", async () => {
   const html = await renderRoute("/personal-training");
 

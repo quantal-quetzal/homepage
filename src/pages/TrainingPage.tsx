@@ -8,6 +8,8 @@ const profileUrl =
   "https://www.personalfitness.de/suche/trainer/12032/felix-gehring-steinfurt.html";
 const contactUrl =
   "mailto:fit@felix-gehring.de?subject=Anfrage%20Personal%20Training";
+const planContactUrl =
+  "mailto:fit@felix-gehring.de?subject=Anfrage%20Trainingsplan";
 const examContactUrl =
   "mailto:fit@felix-gehring.de?subject=Vorbereitung%20auf%20Pr%C3%BCfung%20oder%20Rettungsnachweis";
 const barbellTrainingUrl =
@@ -15,6 +17,8 @@ const barbellTrainingUrl =
 
 export default function TrainingPage() {
   useFavicon("/favicons/fit.svg");
+  const month = new Date().getMonth();
+  const newYear = month === 11 || month === 0;
 
   return (
     <div className="min-h-screen bg-[#f6f8f2] text-[#13251f]">
@@ -44,9 +48,12 @@ export default function TrainingPage() {
                 Dein Ziel gibt die Richtung vor.
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#36564d] sm:text-xl">
-                Individuelles Schwimmtraining trifft auf gezieltes Kraft- und
-                Athletiktraining. Vom Einstieg bis zum Leistungssport beginnen
-                wir genau dort, wo du heute stehst.
+                Schwimmtraining, Kraft und Athletik vom Einstieg bis zum
+                Leistungssport. Ich erstelle dir auch einen{" "}
+                <a className="text-[#2b6655] underline-offset-4" href="#trainingsplaene">
+                  Trainingsplan
+                </a>{" "}
+                für deinen Triathlon.
               </p>
               <a
                 className="mt-4 block w-fit font-bold text-[#2b6655] underline underline-offset-4"
@@ -79,12 +86,11 @@ export default function TrainingPage() {
                 Gezielte Vorbereitung
               </p>
               <h2 className="mt-3 max-w-md text-3xl font-bold leading-tight sm:text-4xl">
-                Wenn es darauf ankommt, trainieren wir konkret.
+                Sportprüfungen und Rettungsnachweise
               </h2>
               <p className="mt-5 max-w-md text-lg leading-relaxed text-[#d0ddd7]">
-                Du bringst die Anforderungen mit. Ich übersetze sie in einen
-                realistischen Trainingsplan und bereite dich gezielt auf den
-                entscheidenden Termin vor.
+                Schick mir die Anforderungen und deinen Prüfungstermin.
+                Wir üben die Disziplinen, bei denen du noch unsicher bist.
               </p>
               <a
                 className="mt-8 inline-flex items-center gap-3 border border-[#9bc7b5] px-5 py-3 font-bold text-white no-underline transition hover:bg-white hover:text-[#153b32]"
@@ -129,7 +135,7 @@ export default function TrainingPage() {
           </div>
         </section>
 
-        <section className="bg-[#f6f8f2] text-[#13251f]">
+        <section id="trainingsplaene" className="bg-[#f6f8f2] text-[#13251f]">
           <div className="mx-auto max-w-[76rem] px-5 py-16 sm:px-8 md:py-24">
             <div className="grid gap-8 border-b border-[#cbd6cf] pb-12 lg:grid-cols-[0.82fr_1.18fr] lg:gap-24 lg:pb-16">
               <div>
@@ -137,18 +143,25 @@ export default function TrainingPage() {
                   So arbeiten wir
                 </p>
                 <h2 className="mt-3 max-w-md text-3xl font-bold leading-tight sm:text-4xl">
-                  Vom konkreten Ziel zu einem Plan, der in deinen Alltag passt.
+                  Individuelle Trainingspläne
                 </h2>
+                <a
+                  className="mt-4 inline-flex items-center gap-2 font-bold text-[#153b32]"
+                  href={planContactUrl}
+                >
+                  Trainingsplan anfragen
+                  <ArrowUpRight aria-hidden="true" size={18} />
+                </a>
               </div>
-              <div className="self-end">
-                <p className="max-w-2xl text-xl font-bold leading-relaxed text-[#153b32] sm:text-2xl">
-                  Gutes Training beginnt mit einer ehrlichen Bestandsaufnahme.
+              <div className="max-w-2xl space-y-3 text-lg leading-relaxed text-[#445c54]">
+                <p>
+                  <strong>Triathlon</strong> · Ich stimme deine Schwimmeinheiten
+                  auf die Wettkampfdistanz und deine Rad- und Lauftage ab.
                 </p>
-                <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#445c54]">
-                  Wir klären, was du erreichen musst, wo du heute stehst und wie
-                  viel Zeit dir zur Verfügung steht. Daraus entsteht ein
-                  nachvollziehbarer Plan mit realistischen Etappen und einem
-                  klaren Zweck für jede Einheit.
+                <p>
+                  <strong>{newYear ? "Start ins neue Jahr" : "Einstieg & Wiedereinstieg"}</strong>
+                  {" · "}Du sagst mir, wann du Zeit hast. Ich plane kurze Schwimm-
+                  und Krafteinheiten, die du selbstständig umsetzen kannst.
                 </p>
               </div>
             </div>
@@ -182,8 +195,7 @@ export default function TrainingPage() {
                 Erfahrung
               </p>
               <p className="max-w-3xl text-lg font-bold leading-relaxed">
-                Mein Blick reicht vom sicheren Einstieg absoluter
-                Schwimmanfänger bis zum Leistungssport. 2025 begleitete ich als
+                2025 begleitete ich als
                 Trainer eine Mannschaft der Altersklasse 13/14 auf dem Weg zum
                 deutschen Meistertitel.
               </p>

@@ -47,7 +47,7 @@ const routeMetadata: Record<string, RouteMetadata> = {
   "/personal-training": {
     title: "Felix Gehring | Personal Trainer in Ochtrup",
     description:
-      "Personal Training für Schwimmen, Kraft und Athletik in Ochtrup und Umgebung mit DOSB-Trainer B Leistungssport im Rettungssport, Felix Gehring.",
+      "Personal Training für Schwimmen, Kraft und Athletik in Ochtrup mit Felix Gehring. Individuelle Trainingspläne für Einstieg und Triathlon.",
     lang: "de",
     locale: "de_DE",
     path: "/personal-training",
