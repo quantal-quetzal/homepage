@@ -53,6 +53,11 @@ function renderRouteDocument(baseHtml: string, pathname: string) {
     ["property", "og:title", metadata.title],
     ["property", "og:description", metadata.description],
     ["property", "og:locale", metadata.locale],
+    ["property", "og:image", metadata.imageUrl],
+    ["property", "og:image:secure_url", metadata.imageUrl],
+    ["property", "og:image:alt", metadata.imageAlt],
+    ["name", "twitter:image", metadata.imageUrl],
+    ["name", "twitter:image:alt", metadata.imageAlt],
     ["name", "twitter:title", metadata.title],
     ["name", "twitter:description", metadata.description],
   ];

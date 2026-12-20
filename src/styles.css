@@ -3,7 +3,7 @@
 @font-face {
   font-family: "Roboto";
   font-style: normal;
-  font-weight: 300;
+  font-weight: 100 900;
   font-display: swap;
   src: url("./assets/fonts/roboto-latin-normal.woff2") format("woff2");
 }
@@ -11,23 +11,7 @@
 @font-face {
   font-family: "Roboto";
   font-style: italic;
-  font-weight: 300;
-  font-display: swap;
-  src: url("./assets/fonts/roboto-latin-italic.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Roboto";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("./assets/fonts/roboto-latin-normal.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Roboto";
-  font-style: italic;
-  font-weight: 700;
+  font-weight: 100 900;
   font-display: swap;
   src: url("./assets/fonts/roboto-latin-italic.woff2") format("woff2");
 }
@@ -39,15 +23,15 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    font-weight: 300;
+    font-weight: 420;
   }
 
   body {
-    @apply m-0 bg-white text-base leading-relaxed text-black antialiased;
+    @apply m-0 text-base leading-relaxed antialiased;
   }
 
   a {
-    @apply text-black underline decoration-1 underline-offset-2;
+    @apply text-inherit underline decoration-1 underline-offset-2;
   }
 
   strong {
@@ -79,4 +63,260 @@
   .publication-enter-delay {
     animation: none;
   }
+}
+
+/* Only the selected portrait travels. The other one fades with the page. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:active-view-transition-type(training) [data-portrait="training"],
+  :root:active-view-transition-type(software) [data-portrait="software"] {
+    view-transition-name: portrait;
+  }
+
+  ::view-transition-group(portrait) {
+    animation-duration: 440ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  ::view-transition-old(portrait),
+  ::view-transition-new(portrait) {
+    height: 100%;
+    object-fit: cover;
+    animation-duration: 340ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
+
+:root {
+  --ink: #20211f;
+  --paper: #fffcf4;
+  --line: 2px solid var(--ink);
+  --dots: radial-gradient(#25231e21 1px, transparent 1.2px) center / 19px 19px;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.software { --tint: #d7cefa; }
+.training { --tint: #bce8d5; }
+
+:focus-visible {
+  outline: 4px solid #944009;
+  outline-offset: 6px;
+}
+
+h1, h2, h3, .brand {
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.signature { width: 2.6em; margin: .2em auto 0; }
+
+.welcome {
+  min-height: 100svh;
+  background: var(--dots);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: clamp(2rem, 5vh, 5rem) 1.25rem;
+  gap: clamp(2rem, 5vh, 4rem);
+  text-align: center;
+}
+
+.welcome h1 {
+  font-size: clamp(2.6rem, 5vw, 4.5rem);
+  font-weight: 850;
+  letter-spacing: -.055em;
+  line-height: 1;
+}
+
+.choices {
+  width: min(100%, 68rem);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3vw, 2.75rem);
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--tint);
+  border: var(--line);
+  border-radius: 1rem;
+  box-shadow: 6px 6px var(--ink);
+  padding: clamp(1.5rem, 4.5vh, 3.25rem) 1rem;
+  text-decoration: none;
+}
+
+.choice h2 {
+  margin-top: 1.5rem;
+  font-size: clamp(1.8rem, 3.22vw, 2.8rem);
+  line-height: 1.1;
+  font-weight: 820;
+  letter-spacing: -.045em;
+}
+
+.choice p {
+  margin: 1rem auto 1.75rem;
+  max-width: 22rem;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: var(--paper);
+  color: var(--ink);
+  padding: .8rem 1.3rem;
+  border: var(--line);
+  border-radius: .55rem;
+  box-shadow: 3px 3px var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.choice .action { margin-top: auto; }
+.location, .back {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-weight: 550;
+}
+
+.portrait {
+  position: relative;
+  width: min(100%, 28rem);
+  aspect-ratio: 420 / 228;
+  display: grid;
+  place-items: center;
+}
+
+.portrait svg { position: absolute; width: 100%; }
+.photo {
+  position: absolute;
+  width: 47%;
+  aspect-ratio: 1;
+  padding: 1.65%;
+  background: var(--paper);
+  border: var(--line);
+  box-shadow: 4px 4px var(--ink);
+  border-radius: 7px;
+  transform: rotate(-4deg);
+}
+
+.training .photo { transform: rotate(4deg); }
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  border-radius: 2px;
+}
+
+.wrap { width: min(72rem, 100% - 2.5rem); margin-inline: auto; }
+.masthead {
+  background: var(--paper);
+  border-bottom: var(--line);
+}
+
+.masthead nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 1.1rem;
+  gap: .75rem;
+}
+
+.masthead a { text-decoration: none; }
+.brand { font-size: clamp(1.2rem, 3vw, 1.65rem); line-height: 1; font-weight: 830; }
+.back { min-height: 44px; }
+.back:hover { text-decoration: underline; }
+
+.intro, .reviews {
+  background: var(--tint);
+  border-bottom: var(--line);
+}
+.intro .wrap {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  align-items: center;
+  gap: 2rem;
+  padding-block: clamp(3rem, 6vw, 6rem);
+}
+.intro .portrait { justify-self: center; width: 100%; }
+.intro h1 {
+  font-size: clamp(2.6rem, 5vw, 4.6rem);
+  line-height: 1.03;
+  font-weight: 820;
+  text-wrap: balance;
+}
+.kicker {
+  display: block;
+  font: 700 .95rem/1.5 var(--font-mono);
+  letter-spacing: .03em;
+  margin-bottom: 1rem;
+}
+
+.experience { padding-block: 4rem; font-size: 1.125rem; }
+.experience h2 {
+  font-size: clamp(2rem, 4vw, 2.6rem);
+  font-weight: 780;
+  line-height: 1.1;
+  margin-bottom: 2rem;
+}
+.experience ul { border-top: var(--line); }
+.experience li > :first-child {
+  background: var(--tint);
+  width: fit-content;
+  height: fit-content;
+  padding: .1rem .35rem;
+}
+.exam { background: #19382f; color: white; }
+.exam :focus-visible { outline-color: var(--paper); }
+.exam .action { background: var(--tint); }
+.highlight, .cover {
+  border: var(--line);
+  border-radius: .75rem;
+  box-shadow: 5px 5px var(--ink);
+}
+.highlight, .publication .action:not(.secondary) { background: var(--tint); }
+.credentials, .reviews { border-top: var(--line); }
+.credentials { background: #fff; }
+.publication { overflow-wrap: anywhere; }
+.publication aside { padding-bottom: 2rem; }
+.cover { box-shadow: 9px 9px var(--tint), 11px 11px var(--ink); margin-right: 12px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .action, .photo { transition: transform 180ms ease, box-shadow 180ms ease; }
+  .choice:hover .photo { transform: rotate(0); }
+  .choice:hover .action, .action:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px var(--ink);
+  }
+  .choice:active .action, .action:active {
+    transform: translate(3px, 3px);
+    box-shadow: none;
+  }
+}
+
+@media (width < 48rem) {
+  .choices { grid-template-columns: minmax(0, 1fr); max-width: 30rem; }
+  .portrait { max-width: 18rem; }
+  .intro .wrap { grid-template-columns: minmax(0, 1fr); padding-block: 2rem; gap: 1.25rem; }
+  .intro .portrait { grid-row: 1; }
+  .choice h2 { margin-top: .75rem; }
+  .choice p { margin: .65rem auto 1.25rem; font-size: 1.0625rem; }
 }

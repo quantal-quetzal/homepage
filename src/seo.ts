@@ -9,21 +9,22 @@ interface RouteMetadata {
   locale: "de_DE" | "en_US";
   path: string;
   type?: OpenGraphType;
+  imageUrl: string;
+  imageAlt: string;
 }
 
 export interface SeoMetadata extends RouteMetadata {
   canonicalUrl: string;
-  imageUrl: string;
-  imageAlt: string;
   type: OpenGraphType;
 }
 
 // The www host is the canonical Netlify origin. The apex domain is currently a
 // forwarding service that drops request paths, including the OG image path.
 export const siteUrl = "https://www.felix-gehring.de";
-export const socialImageUrl = `${siteUrl}/imgs/felix-gehring-og.jpg`;
-export const socialImageAlt =
-  "Felix Gehring – Softwareentwickler und Personal Trainer";
+const trainingImage = {
+  imageUrl: `${siteUrl}/imgs/felix-gehring-og-fit.jpg`,
+  imageAlt: "Felix Gehring – Personal Trainer für Schwimmen, Kraft und Athletik",
+};
 
 const defaultMetadata: RouteMetadata = {
   title: "Felix Gehring | Software & Personal Training",
@@ -32,6 +33,8 @@ const defaultMetadata: RouteMetadata = {
   lang: "de",
   locale: "de_DE",
   path: "/",
+  imageUrl: `${siteUrl}/imgs/felix-gehring-og.jpg`,
+  imageAlt: "Felix Gehring – Softwareentwickler und Personal Trainer",
 };
 
 const routeMetadata: Record<string, RouteMetadata> = {
@@ -43,6 +46,8 @@ const routeMetadata: Record<string, RouteMetadata> = {
     lang: "en",
     locale: "en_US",
     path: "/software",
+    imageUrl: `${siteUrl}/imgs/felix-gehring-og-dev.jpg`,
+    imageAlt: "Felix Gehring – Full-stack software developer and IT consultant",
   },
   "/personal-training": {
     title: "Schwimmtraining & Personal Training in Ochtrup | Felix Gehring",
@@ -51,6 +56,7 @@ const routeMetadata: Record<string, RouteMetadata> = {
     lang: "de",
     locale: "de_DE",
     path: "/personal-training",
+    ...trainingImage,
   },
   ...Object.fromEntries(
     publicationList.map((publication) => [
@@ -62,6 +68,7 @@ const routeMetadata: Record<string, RouteMetadata> = {
         locale: "de_DE",
         path: publication.path,
         type: "article",
+        ...trainingImage,
       },
     ]),
   ),
@@ -83,8 +90,6 @@ export function getSeoMetadata(pathname = "/"): SeoMetadata {
   return {
     ...metadata,
     canonicalUrl: `${siteUrl}${metadata.path === "/" ? "/" : metadata.path + "/"}`,
-    imageUrl: socialImageUrl,
-    imageAlt: socialImageAlt,
     type: metadata.type ?? "profile",
   };
 }

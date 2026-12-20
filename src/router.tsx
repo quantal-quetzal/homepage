@@ -73,7 +73,38 @@ const routeTree = rootRoute.addChildren([
   legacyIndexRoute,
 ]);
 
-export const router = createRouter({ routeTree, trailingSlash: "preserve" });
+export const router = createRouter({
+  routeTree,
+  trailingSlash: "preserve",
+  // Without typed transitions the router would animate every navigation.
+  defaultViewTransition: typeof CSS !== "undefined" &&
+    CSS.supports("selector(:active-view-transition-type(training))") && {
+    types: ({ fromLocation, toLocation, pathChanged }) => {
+      if (
+        !fromLocation ||
+        !pathChanged ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        return false;
+      }
+
+      // Publications already have their own entrance animation.
+      const opening = fromLocation.pathname === "/";
+      if (!opening && toLocation.pathname !== "/") return false;
+
+      const profile = opening ? toLocation.pathname : fromLocation.pathname;
+      const direction = opening ? "open-profile" : "close-profile";
+      switch (profile.replace(/\/$/, "")) {
+        case "/personal-training":
+          return [direction, "training"];
+        case "/software":
+          return [direction, "software"];
+        default:
+          return false;
+      }
+    },
+  },
+});
 
 declare module "@tanstack/react-router" {
   interface Register {

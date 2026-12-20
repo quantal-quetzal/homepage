@@ -1,4 +1,5 @@
-import { ArrowLeft, ArrowUpRight, Download, FileText } from "lucide-react";
+import Header from "../components/Header";
+import { ArrowUpRight, Download, FileText } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import type { PublicationEntry } from "../data/publications";
 
@@ -12,47 +13,34 @@ export default function PublicationPage({
   relatedPublication,
 }: PublicationPageProps) {
   return (
-    <div className="min-h-screen bg-[#f3f5ef] text-[#13251f]">
-      <header className="border-b border-[#d9dfd8]">
-        <nav className="mx-auto flex h-16 max-w-[72rem] items-center justify-between px-5 sm:px-8">
-          <Link
-            className="inline-flex items-center gap-2 text-sm font-bold text-[#153b32] no-underline transition-colors hover:text-[#397967]"
-            to="/personal-training/"
-          >
-            <ArrowLeft aria-hidden="true" size={17} />
-            Personal Training
-          </Link>
-          <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#60736c]">
-            Publikation
-          </span>
-        </nav>
-      </header>
+    <div className="training min-h-screen">
+      <Header publication />
 
-      <main className="mx-auto max-w-[72rem] px-5 py-12 sm:px-8 sm:py-16 lg:py-20">
+      <main className="wrap publication py-12 sm:py-16 lg:py-20">
         <section className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,28rem)] lg:gap-20">
-          <article className="publication-enter lg:sticky lg:top-16 lg:pt-5">
-            <p className="text-sm font-bold uppercase tracking-[0.12em] text-[#397967]">
+          <article className="publication-enter @container lg:sticky lg:top-16 lg:pt-5">
+            <p className="text-sm font-bold uppercase tracking-[0.12em] text-[#265c4f]">
               {publication.category}
             </p>
-            <h1 className="mt-4 max-w-2xl text-4xl font-bold leading-[1.08] text-[#153b32] sm:text-5xl">
+            <h1 className="mt-4 max-w-2xl text-[clamp(1.55rem,8.85cqi,3rem)] font-bold leading-[1.1]">
               {publication.title}
             </h1>
             <p className="mt-6 max-w-xl text-xl leading-relaxed text-[#445c54]">
               {publication.subtitle}
             </p>
 
-            <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-3 border-y border-[#cbd6cf] py-5 text-sm">
+            <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-3 border-y border-black/30 py-5 text-sm">
               <div>
                 <dt className="sr-only">Autorinnen und Autoren</dt>
                 <dd className="font-bold text-[#153b32]">{publication.authors}</dd>
               </div>
               <div>
                 <dt className="sr-only">Datum</dt>
-                <dd className="text-[#60736c]">{publication.date}</dd>
+                <dd className="text-[#445c54]">{publication.date}</dd>
               </div>
               <div>
                 <dt className="sr-only">Umfang</dt>
-                <dd className="text-[#60736c]">{publication.pages}</dd>
+                <dd className="text-[#445c54]">{publication.pages}</dd>
               </div>
             </dl>
 
@@ -62,7 +50,7 @@ export default function PublicationPage({
 
             <div className="mt-9 flex flex-wrap gap-3">
               <a
-                className="inline-flex items-center gap-3 bg-[#153b32] px-5 py-3 font-bold text-white no-underline transition duration-200 hover:-translate-y-0.5 hover:bg-[#245344]"
+                className="action"
                 href={publication.pdfUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -71,7 +59,7 @@ export default function PublicationPage({
                 PDF öffnen
               </a>
               <a
-                className="inline-flex items-center gap-3 border border-[#aebdb5] px-5 py-3 font-bold text-[#153b32] no-underline transition duration-200 hover:border-[#153b32] hover:bg-white"
+                className="action secondary"
                 href={publication.pdfUrl}
                 download
               >
@@ -82,7 +70,7 @@ export default function PublicationPage({
           </article>
 
           <a
-            className="publication-enter publication-enter-delay group block overflow-hidden bg-white p-3 shadow-[0_1.5rem_4rem_rgba(21,59,50,0.10)] no-underline transition duration-300 hover:-translate-y-1 hover:shadow-[0_2rem_5rem_rgba(21,59,50,0.15)] sm:p-4"
+            className="publication-enter publication-enter-delay cover group block overflow-hidden bg-white p-3 no-underline sm:p-4"
             href={publication.pdfUrl}
             target="_blank"
             rel="noopener noreferrer"
@@ -108,8 +96,8 @@ export default function PublicationPage({
           </a>
         </section>
 
-        <aside className="mt-16 border-t border-[#cbd6cf] pt-8 lg:mt-20">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#60736c]">
+        <aside className="mt-16 border-t border-black/30 pt-8 lg:mt-20">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#445c54]">
             Weitere Publikation
           </p>
           <Link

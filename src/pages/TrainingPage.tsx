@@ -1,4 +1,6 @@
-import { ArrowLeft, ArrowUpRight, MapPin } from "lucide-react";
+import Portrait from "../components/Portrait";
+import Header from "../components/Header";
+import { ArrowUpRight, MapPin } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import PersonalFitnessWidget from "../components/PersonalFitnessWidget";
 import { publications } from "../data/publications";
@@ -52,34 +54,17 @@ export default function TrainingPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#f6f8f2] text-[#13251f]">
+    <div className="training min-h-screen">
       <script type="application/ld+json">{JSON.stringify(trainingSchema)}</script>
-      <header className="absolute inset-x-0 top-0 z-20">
-        <nav className="mx-auto flex max-w-[76rem] items-center justify-between px-5 py-5 text-sm font-bold sm:px-8">
-          <Link className="text-[#153b32] no-underline" to="/personal-training/">
-            Felix Gehring · Personal Training
-          </Link>
-          <Link
-            className="inline-flex items-center gap-2 text-[#153b32] no-underline"
-            to="/"
-          >
-            <ArrowLeft aria-hidden="true" size={17} />
-            Auswahl
-          </Link>
-        </nav>
-      </header>
+      <Header />
 
       <main>
-        <section className="bg-[#dce9dc]">
-          <div className="mx-auto grid min-h-[68svh] w-full max-w-[76rem] items-center gap-12 px-5 pb-16 pt-28 sm:px-8 md:grid-cols-[minmax(0,1fr)_18rem] md:py-28 lg:gap-24">
-            <div className="max-w-2xl">
+        <section className="intro">
+          <div className="wrap">
+            <div>
               <h1>
-                <span className="mb-4 block text-sm font-bold uppercase tracking-[0.12em] text-[#2b6655]">
-                  Personal Training · Ochtrup & Umgebung
-                </span>
-                <span className="block text-4xl font-bold leading-tight text-[#153b32] sm:text-5xl">
-                  Dein Ziel gibt die Richtung vor.
-                </span>
+                <span className="kicker">Personal Training · Ochtrup & Umgebung</span>
+                Dein Ziel gibt die Richtung vor.
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#36564d] sm:text-xl">
                 Schwimmtraining, Kraft und Athletik vom Einstieg bis zum
@@ -96,26 +81,19 @@ export default function TrainingPage() {
                 DOSB-Trainer B Leistungssport · Rettungssport
               </a>
               <a
-                className="mt-8 inline-flex items-center gap-3 border border-[#153b32] bg-[#153b32] px-5 py-3 font-bold text-white no-underline transition hover:bg-transparent hover:text-[#153b32]"
+                className="mt-8 action"
                 href={contactUrl}
               >
                 Training anfragen
                 <ArrowUpRight aria-hidden="true" size={19} />
               </a>
             </div>
-            <img
-              className="mx-auto aspect-square w-48 rounded-full object-cover object-[center_22%] sm:w-56 md:w-full"
-              src="/imgs/felix-gehring-personal-trainer.webp"
-              alt="Felix Gehring, Personal Trainer in Ochtrup und Umgebung"
-              fetchPriority="high"
-              width="700"
-              height="932"
-            />
+            <Portrait kind="training" />
           </div>
         </section>
 
-        <section className="bg-[#153b32] text-white">
-          <div className="mx-auto grid max-w-[76rem] gap-12 px-5 py-16 sm:px-8 md:py-20 lg:grid-cols-[0.82fr_1.18fr] lg:gap-24">
+        <section className="exam">
+          <div className="wrap grid gap-12 py-16 md:py-20 lg:grid-cols-[0.82fr_1.18fr] lg:gap-24">
             <div className="lg:sticky lg:top-8 lg:self-start">
               <p className="text-sm font-bold uppercase tracking-[0.12em] text-[#9bc7b5]">
                 Gezielte Vorbereitung
@@ -123,12 +101,12 @@ export default function TrainingPage() {
               <h2 className="mt-3 max-w-md text-3xl font-bold leading-tight sm:text-4xl">
                 Sportprüfungen und Rettungsnachweise
               </h2>
-              <p className="mt-5 max-w-md text-lg leading-relaxed text-[#d0ddd7]">
+              <p className="mt-5 max-w-md text-lg leading-relaxed text-[#e7f2ef]">
                 Schick mir die Anforderungen und deinen Prüfungstermin.
                 Wir üben die Disziplinen, bei denen du noch unsicher bist.
               </p>
               <a
-                className="mt-8 inline-flex items-center gap-3 border border-[#9bc7b5] px-5 py-3 font-bold text-white no-underline transition hover:bg-white hover:text-[#153b32]"
+                className="mt-8 action"
                 href={examContactUrl}
               >
                 Prüfung besprechen
@@ -141,7 +119,7 @@ export default function TrainingPage() {
                 <h3 className="text-lg font-bold text-white">
                   Polizei & Hochschule
                 </h3>
-                <p className="text-lg leading-relaxed text-[#d0ddd7]">
+                <p className="text-lg leading-relaxed text-[#e7f2ef]">
                   Vorbereitung auf sportliche Aufnahmeprüfungen, abgestimmt auf
                   die geforderten Disziplinen und dein aktuelles
                   Leistungsniveau.
@@ -151,7 +129,7 @@ export default function TrainingPage() {
                 <h3 className="text-lg font-bold text-white">
                   Berufsausbildung
                 </h3>
-                <p className="text-lg leading-relaxed text-[#d0ddd7]">
+                <p className="text-lg leading-relaxed text-[#e7f2ef]">
                   Gezieltes Training für anstehende Zwischen- oder
                   Abschlussprüfungen, damit Technik und Ausdauer auch unter
                   Prüfungsdruck sitzen.
@@ -161,7 +139,7 @@ export default function TrainingPage() {
                 <h3 className="text-lg font-bold text-white">
                   Rettungsfähigkeit
                 </h3>
-                <p className="text-lg leading-relaxed text-[#d0ddd7]">
+                <p className="text-lg leading-relaxed text-[#e7f2ef]">
                   Praxisnahe Vorbereitung auf den Nachweis, den dein Arbeitgeber
                   oder deine Schulleitung von dir verlangt.
                 </p>
@@ -170,11 +148,11 @@ export default function TrainingPage() {
           </div>
         </section>
 
-        <section id="trainingsplaene" className="bg-[#f6f8f2] text-[#13251f]">
-          <div className="mx-auto max-w-[76rem] px-5 py-16 sm:px-8 md:py-24">
-            <div className="grid gap-8 border-b border-[#cbd6cf] pb-12 lg:grid-cols-[0.82fr_1.18fr] lg:gap-24 lg:pb-16">
+        <section id="trainingsplaene" className="plans">
+          <div className="wrap py-16 md:py-24">
+            <div className="grid gap-8 border-b border-black/30 pb-12 lg:grid-cols-[0.82fr_1.18fr] lg:gap-24 lg:pb-16">
               <div>
-                <p className="text-sm font-bold uppercase tracking-[0.12em] text-[#397967]">
+                <p className="text-sm font-bold uppercase tracking-[0.12em] text-[#265c4f]">
                   So arbeiten wir
                 </p>
                 <h2 className="mt-3 max-w-md text-3xl font-bold leading-tight sm:text-4xl">
@@ -202,7 +180,7 @@ export default function TrainingPage() {
             </div>
 
             <div className="grid gap-8 py-12 lg:grid-cols-[0.82fr_1.18fr] lg:gap-24 lg:py-16">
-              <p className="text-sm font-bold uppercase tracking-[0.12em] text-[#397967]">
+              <p className="text-sm font-bold uppercase tracking-[0.12em] text-[#265c4f]">
                 Im Training
               </p>
               <div className="grid gap-10 sm:grid-cols-2 sm:gap-0">
@@ -214,7 +192,7 @@ export default function TrainingPage() {
                     sondern auch warum.
                   </p>
                 </article>
-                <article className="border-t border-[#cbd6cf] pt-10 sm:border-l sm:border-t-0 sm:pl-10 sm:pt-0">
+                <article className="border-t border-black/30 pt-10 sm:border-l sm:border-t-0 sm:pl-10 sm:pt-0">
                   <h3 className="text-2xl font-bold">Kraft & Athletik</h3>
                   <p className="mt-4 text-lg leading-relaxed text-[#445c54]">
                     Krafttraining, Langhantel und Kettlebell ergänzen das
@@ -225,8 +203,8 @@ export default function TrainingPage() {
               </div>
             </div>
 
-            <div className="grid gap-3 border-y border-[#cbd6cf] py-7 sm:grid-cols-[12rem_1fr] sm:gap-8">
-              <p className="text-sm font-bold uppercase tracking-[0.12em] text-[#397967]">
+            <div className="highlight grid gap-3 p-7 sm:grid-cols-[12rem_1fr] sm:gap-8">
+              <p className="text-sm font-bold uppercase tracking-[0.12em] text-[#265c4f]">
                 Erfahrung
               </p>
               <p className="max-w-3xl text-lg font-bold leading-relaxed">
@@ -240,12 +218,12 @@ export default function TrainingPage() {
 
         <section
           id="qualifikation"
-          className="bg-white text-[#13251f]"
+          className="credentials"
         >
-          <div className="mx-auto max-w-[76rem] px-5 py-16 sm:px-8 md:py-24">
-            <div className="grid gap-8 border-b border-[#cbd6cf] pb-12 lg:grid-cols-[0.82fr_1.18fr] lg:gap-24 lg:pb-16">
+          <div className="wrap py-16 md:py-24">
+            <div className="grid gap-8 border-b border-black/30 pb-12 lg:grid-cols-[0.82fr_1.18fr] lg:gap-24 lg:pb-16">
               <div>
-                <p className="text-sm font-bold uppercase tracking-[0.12em] text-[#397967]">
+                <p className="text-sm font-bold uppercase tracking-[0.12em] text-[#265c4f]">
                   Qualifikationen
                 </p>
                 <h2 className="mt-3 max-w-md text-3xl font-bold leading-tight sm:text-4xl">
@@ -260,18 +238,18 @@ export default function TrainingPage() {
             </div>
 
             <div>
-              <article className="grid gap-8 border-b border-[#cbd6cf] py-12 lg:grid-cols-[0.82fr_1.18fr] lg:gap-24 lg:py-14">
+              <article className="grid gap-8 border-b border-black/30 py-12 lg:grid-cols-[0.82fr_1.18fr] lg:gap-24 lg:py-14">
                 <div>
-                  <p className="text-sm font-bold uppercase tracking-[0.12em] text-[#397967]">
+                  <p className="text-sm font-bold uppercase tracking-[0.12em] text-[#265c4f]">
                     Im Wasser
                   </p>
                   <h3 className="mt-3 max-w-md text-2xl font-bold leading-tight sm:text-3xl">
                     DOSB-Trainer B Leistungssport
                   </h3>
-                  <p className="mt-3 text-[#60736c]">
+                  <p className="mt-3 text-[#445c54]">
                     DLRG · Rettungssport
                   </p>
-                  <p className="mt-2 text-sm text-[#60736c]">
+                  <p className="mt-2 text-sm text-[#445c54]">
                     Erteilt am <time dateTime="2026-11-17">17. November 2026</time>
                     {" · Gültig bis "}
                     <time dateTime="2029-12-31">31. Dezember 2029</time>
@@ -296,15 +274,15 @@ export default function TrainingPage() {
                 </div>
               </article>
 
-              <article className="grid gap-8 border-b border-[#cbd6cf] py-12 lg:grid-cols-[0.82fr_1.18fr] lg:gap-24 lg:py-14">
+              <article className="grid gap-8 border-b border-black/30 py-12 lg:grid-cols-[0.82fr_1.18fr] lg:gap-24 lg:py-14">
                 <div>
-                  <p className="text-sm font-bold uppercase tracking-[0.12em] text-[#397967]">
+                  <p className="text-sm font-bold uppercase tracking-[0.12em] text-[#265c4f]">
                     An Land
                   </p>
                   <h3 className="mt-3 max-w-md text-2xl font-bold leading-tight sm:text-3xl">
                     Langhanteltrainer
                   </h3>
-                  <p className="mt-3 text-[#60736c]">
+                  <p className="mt-3 text-[#445c54]">
                     Trainerakademie Köln des DOSB
                   </p>
                 </div>
@@ -328,9 +306,9 @@ export default function TrainingPage() {
               </article>
             </div>
 
-            <div className="grid gap-8 border-b border-[#cbd6cf] py-10 lg:grid-cols-[0.82fr_1.18fr] lg:gap-24">
+            <div className="grid gap-8 border-b border-black/30 py-10 lg:grid-cols-[0.82fr_1.18fr] lg:gap-24">
               <div>
-                <p className="text-sm font-bold uppercase tracking-[0.12em] text-[#397967]">
+                <p className="text-sm font-bold uppercase tracking-[0.12em] text-[#265c4f]">
                   Vertiefende Einblicke
                 </p>
                 <h3 className="mt-3 max-w-md text-2xl font-bold leading-tight">
@@ -342,16 +320,16 @@ export default function TrainingPage() {
                   Für alle, die sich näher für Trainingssteuerung und die Arbeit mit
                   Nachwuchsathletinnen und -athleten interessieren.
                 </p>
-                <div className="mt-7 border-t border-[#cbd6cf]">
+                <div className="mt-7 border-t border-black/30">
                   <Link
-                    className="group flex items-start justify-between gap-6 border-b border-[#cbd6cf] py-5 text-[#153b32] no-underline"
+                    className="group flex items-start justify-between gap-6 border-b border-black/30 py-5 text-[#153b32] no-underline"
                     to={`${publications.dropout.path}/`}
                   >
                     <span>
                       <span className="block font-bold group-hover:underline">
                         Drop-out im Nachwuchsleistungssport
                       </span>
-                      <span className="mt-1 block text-sm text-[#60736c]">
+                      <span className="mt-1 block text-sm text-[#445c54]">
                         Trainer-B-Hausarbeit · 17. August 2026 · PDF
                       </span>
                     </span>
@@ -362,14 +340,14 @@ export default function TrainingPage() {
                     />
                   </Link>
                   <Link
-                    className="group flex items-start justify-between gap-6 border-b border-[#cbd6cf] py-5 text-[#153b32] no-underline"
+                    className="group flex items-start justify-between gap-6 border-b border-black/30 py-5 text-[#153b32] no-underline"
                     to={`${publications.performance.path}/`}
                   >
                     <span>
                       <span className="block font-bold group-hover:underline">
                         Leistungskontrolle im Rettungssport
                       </span>
-                      <span className="mt-1 block text-sm text-[#60736c]">
+                      <span className="mt-1 block text-sm text-[#445c54]">
                         Trainer-C-Hausarbeit · mit Sabrina Ternes · 14. November 2017 · PDF
                       </span>
                     </span>
@@ -384,7 +362,7 @@ export default function TrainingPage() {
             </div>
 
             <div className="grid gap-8 pt-10 lg:grid-cols-[0.82fr_1.18fr] lg:gap-24">
-              <div className="flex items-center gap-3 text-[#397967]">
+              <div className="flex items-center gap-3 text-[#265c4f]">
                 <MapPin aria-hidden="true" size={22} />
                 <h2 className="text-sm font-bold uppercase tracking-[0.12em]">
                   Training & Kontakt

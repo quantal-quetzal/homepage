@@ -18,10 +18,10 @@ export default function PersonalFitnessWidget() {
   }, [enabled]);
 
   return (
-    <section className="bg-white" aria-labelledby="personalfitness-reviews">
-      <div className="mx-auto grid max-w-[76rem] gap-10 px-5 py-16 sm:px-8 md:grid-cols-[14rem_minmax(0,1fr)] md:py-24">
+    <section className="reviews" aria-labelledby="personalfitness-reviews">
+      <div className="wrap grid gap-10 py-16 md:grid-cols-[18rem_minmax(0,1fr)] md:py-24">
         <div>
-          <p className="text-sm font-bold uppercase tracking-[0.12em] text-[#397967]">
+          <p className="text-sm font-bold uppercase tracking-[0.12em] text-[#265c4f]">
             Geprüftes Profil
           </p>
           <h2
@@ -73,7 +73,7 @@ export default function PersonalFitnessWidget() {
             </p>
             <button
               type="button"
-              className="requires-js mt-5 cursor-pointer border border-[#153b32] bg-[#153b32] px-5 py-3 font-bold text-white transition hover:bg-transparent hover:text-[#153b32]"
+              className="requires-js mt-5 action"
               onClick={() => setEnabled(true)}
             >
               Bewertungen laden

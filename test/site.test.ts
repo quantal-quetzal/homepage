@@ -152,8 +152,13 @@ test("route metadata has canonical URLs and localized copy", async () => {
     "https://www.felix-gehring.de/publikationen/drop-out-nachwuchsleistungssport/",
   );
   assert.equal(
-    publication.imageUrl,
-    "https://www.felix-gehring.de/imgs/felix-gehring-og.jpg",
+    software.imageUrl,
+    "https://www.felix-gehring.de/imgs/felix-gehring-og-dev.jpg",
+  );
+  assert.equal(publication.imageUrl, training.imageUrl);
+  assert.equal(
+    training.imageUrl,
+    "https://www.felix-gehring.de/imgs/felix-gehring-og-fit.jpg",
   );
   assert.match(publication.title, /Drop-out im Nachwuchsleistungssport/);
 });
@@ -182,7 +187,17 @@ test("the build serves the training content and sitemap without JavaScript", asy
   const sitemap = await readFile(join(outDir, "sitemap.xml"), "utf8");
   const { getSeoMetadata, socialRoutes } = await vite.ssrLoadModule("/src/seo.ts");
   for (const route of ["/", ...socialRoutes]) {
-    const { canonicalUrl } = getSeoMetadata(route);
+    const { canonicalUrl, imageUrl, imageAlt } = getSeoMetadata(route);
+    const document = await readFile(join(outDir, route, "index.html"), "utf8");
+    const image = await readFile(join(outDir, new URL(imageUrl).pathname));
+    assert.deepEqual([...image.subarray(0, 3)], [0xff, 0xd8, 0xff]);
+    const head = document.split("</head>")[0]!.replace(/\s+/g, " ");
+    for (const key of ["og:image", "og:image:secure_url", "twitter:image"]) {
+      assert.ok(head.includes(`"${key}" content="${imageUrl}"`), `${route} ${key}`);
+    }
+    for (const key of ["og:image:alt", "twitter:image:alt"]) {
+      assert.ok(head.includes(`"${key}" content="${imageAlt}"`), `${route} ${key}`);
+    }
     assert.ok(sitemap.includes(`<loc>${canonicalUrl}</loc>`));
   }
 });
