@@ -34,6 +34,20 @@ typst compile --root . --input "plan=$(cat "$plan.json")" forms/schwimmplan.typ 
 
 Ältere JSON-Pläne lassen sich weiterhin mit `forms/session.typ` und dem Eingabeparameter `plan` erzeugen.
 
+## Langhanteltraining
+
+[Die Typst-Vorlage](forms/langhantel.typ) erzeugt drei einseitige Formulare. Ohne `name` bleibt eine Schreiblinie frei. Die Startwerte für 3 × 8 sind 10 kg beim Schulterdrücken und 15 kg beim Rudern. Die Überkopfkniebeuge mit Besenstiel ist mit 3 × 5 vorgesehen. Optional setzt `--input kniebeuge=17` eine Kniebeuge mit 17 kg ein. Mit der 10-kg-Stange und je zwei Scheiben à 1, 2,5 und 5 kg sind 10, 12, 15, 17, 20, 22, 25 oder 27 kg möglich.
+
+Aus dem Verzeichnis `training` alle drei PDFs mit denselben persönlichen Angaben erzeugen. Das Protokoll enthält je Übung eine Zeile für zwölf Einheiten.
+
+```sh
+for typ in plan protokoll material; do
+  typst compile --root . --input "typ=$typ" --input 'name=Vorname Nachname' \
+    --input druecken=10 --input rudern=15 \
+    forms/langhantel.typ "$HOME/GoogleDrive/Documents/Personal Training/Langhantel-$typ.pdf"
+done
+```
+
 ## Gesundheitserklärung
 
 Die einseitige [Gesundheitserklärung zum Ausdrucken](forms/Gesundheitserklaerung.pdf) hat ein freies Feld für das Angebot. Zum Vorbefüllen den Parameter `angebot` beim Erzeugen der PDF aus dem Verzeichnis `training` setzen.
