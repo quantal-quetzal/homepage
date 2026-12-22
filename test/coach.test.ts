@@ -10,6 +10,7 @@ import { calendarEvents, calendarRange, clipRange, rangeScale, timelinePosition,
 import { checkTrainingText, renderPlainTrainingText, renderTrainingText } from "../src/coach/markdown.ts";
 import { continueMarkdownLine } from "../src/coach/markdownEditing.ts";
 import { contextForChat, forChat } from "../src/coach/assistantContext.ts";
+import { acceptAssistantRewrite, newAssistantIssues, reviewAssistantDraft } from "../src/coach/assistantReview.ts";
 import { highlightIssues, macroPhaseDrafts, seasonMacroDrafts } from "../src/coach/periodization.ts";
 import { destinations, weekSchedule, proposeSessions, placeSessions, calendarWeek, createWeeklyNodes, draftSeason, draftWeek, planningContext } from "../src/coach/quickPlanning.ts";
 import {
@@ -451,6 +452,49 @@ test("assistant transfer preserves confirmed interpretations only for unchanged 
   assert.deepEqual(matchingReadings(changed, retained), []);
   assert.equal(withReadings(changed, matchingReadings(changed, retained)).total, 300);
   assert.equal(changed.questions.length, 1);
+});
+
+test("assistant review detects unresolved rounds and stated totals without counting optional distances", () => {
+  const text = "300 m locker\n\n3 Runden:\n- 100 m K gleichmäßig\n- 50 m K zügig\n\n4 × 50 m locker, anschließend 4 × 25 m locker\n\noptional 100 m\n\n**Schwimmumfang: 1.750 m**";
+  const review = reviewAssistantDraft(text);
+  assert.equal(review.check.total, 300);
+  assert.equal(review.repairable.length, 2);
+  assert.equal(review.check.questions.length, 3);
+  assert.deepEqual(review.statedTotals, [1750]);
+  assert.equal(review.comparableTotal, undefined);
+  assert(!review.repairable.some(({ source }) => source.includes("optional")));
+});
+
+test("an explicitly unspecified distance remains open instead of producing a complete total", () => {
+  const check = checkTrainingText("300 m locker\nPuppestaffel – Strecke offen\n4 × 50 m Kraul");
+  assert.equal(check.total, 500);
+  assert.deepEqual(check.questions.map(({ reason, localOnly }) => [reason, localOnly]), [["Strecke nicht angegeben", true]]);
+  assert.match(renderTrainingText("300 m locker\nPuppestaffel – Strecke offen\n4 × 50 m Kraul"), /Zwischensumme · 500 m/);
+});
+
+test("assistant notation retry keeps open choices and rejects a different known total", () => {
+  const original = "200 m locker\n\n2 Runden:\n- 100 m K\n- 50 m locker\n\noptional 100 m";
+  const safe = "200 m locker\n\n100 m K\n50 m locker\n100 m K\n50 m locker\n\noptional 100 m";
+  assert(acceptAssistantRewrite(original, safe));
+  assert(!acceptAssistantRewrite(original, safe.replace("optional 100 m", "100 m")));
+  assert(!acceptAssistantRewrite(original, safe.replace("100 m K", "200 m K")));
+  assert(!acceptAssistantRewrite(original, "200 m locker\n2 x 100 m K\n2 x 50 m locker\n\noptional 100 m"));
+  assert(!acceptAssistantRewrite(original, original));
+  assert(!acceptAssistantRewrite(original, safe, [], ["2 Runden:\n100 m K\n50 m locker"]));
+  const reading = { source: "2 Runden:\n100 m K\n50 m locker", terms: [{ rounds: 2, count: 1, meters: 100 }, { rounds: 2, count: 1, meters: 50 }], origin: "local" as const };
+  assert(!acceptAssistantRewrite(original, safe, [reading]));
+});
+
+test("assistant retry protects pre-existing open Markdown list passages", () => {
+  const existing = "2 Runden:\n- 100 m K\n- 50 m locker";
+  const next = existing + "\n\n4 × 50 m locker, anschließend 4 × 25 m locker";
+  const issues = newAssistantIssues(next, existing);
+  assert.equal(issues.repairable.length, 1);
+  assert.equal(issues.protectedSources.length, 1);
+  assert.match(issues.protectedSources[0]!, /^2 Runden:/);
+  assert.equal(newAssistantIssues(existing, existing).repairable.length, 0);
+  assert(acceptAssistantRewrite(next, existing + "\n\n4 × 50 m locker\n4 × 25 m locker", [], issues.protectedSources));
+  assert(!acceptAssistantRewrite(next, "100 m K\n50 m locker\n100 m K\n50 m locker\n\n4 × 50 m locker\n4 × 25 m locker", [], issues.protectedSources));
 });
 
 test("incomplete input, simple shorthand and invented model distances stay local", () => {

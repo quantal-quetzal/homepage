@@ -582,6 +582,7 @@ body:has(.coach-creation-dialog[open]) { overflow: hidden; }
 .coach-assistant-result-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; align-items: baseline; }
 .coach-assistant-preview { padding: .8rem; border: 1px solid var(--coach-border); border-radius: 6px; background: #f8faf6; }
 .coach-assistant-reply { white-space: pre-wrap; }
+.coach-assistant-notice { padding: .6rem .75rem; border-left: 3px solid #bc812c; background: #fff8e9; }
 @media screen and (max-width: 720px) {
   .coach-assistant-workspace { grid-template-columns: minmax(0, 1fr); }
   .coach-assistant-request { border-right: 0; border-bottom: 1px solid var(--coach-border); }

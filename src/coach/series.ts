@@ -123,6 +123,10 @@ export function checkSeries(lines: Line[]): DistanceCheck {
       question("Runden", end);
       continue;
     }
+    if (/\b(?:strecke|umfang)\s*(?:ist\s*)?(?:offen|unbekannt|nicht\s+angegeben)\b/i.test(value)) {
+      question("Strecke nicht angegeben", following, true);
+      continue;
+    }
     if (/^\d+(?:\s*[x×]\s*\d+)?\s+Stationen\b/i.test(value) && /\d\s*m\b/i.test(value)) {
       question("Strecke je Station prüfen", index, true);
       continue;

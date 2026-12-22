@@ -10,6 +10,7 @@ import type { Reading } from "./interpretation";
 import { applyMarkdownEdit, continueMarkdownLine } from "./markdownEditing";
 import type { SeasonPlan, WorkspaceSnapshot } from "./planning";
 import { contextForChat, forChat, trainingBlockTitle } from "./assistantContext";
+import { acceptAssistantRewrite, newAssistantIssues, reviewAssistantDraft } from "./assistantReview";
 
 type Message = { role: "user" | "assistant"; text: string };
 type Suggestion = { base: WorkspaceSnapshot; original: SeasonPlan; draft: SeasonPlan };
@@ -35,9 +36,11 @@ export default function CoachChat({ workspace, plan, onApply, valid, embedded = 
   const [history, setHistory] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  const [repairing, setRepairing] = useState(false);
   const [error, setError] = useState("");
   const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
   const [suggestionReadings, setSuggestionReadings] = useState<Reading[]>([]);
+  const [originalVersion, setOriginalVersion] = useState<string | null>(null);
   const [composing, setComposing] = useState(false);
   const suggestionEditor = useRef<HTMLTextAreaElement>(null);
   const suggestionDetails = useRef<HTMLDetailsElement>(null);
@@ -73,16 +76,42 @@ export default function CoachChat({ workspace, plan, onApply, valid, embedded = 
       const duration = onApplyTraining && plan.slot?.duration ? `Verfügbare Zeit: ${plan.slot.duration} Minuten.` : "";
       const workingPlan = onApplyTraining && suggestion && !stale ? { ...currentPlan, trainingText: suggestion.draft.trainingText ?? "" } : currentPlan;
       const requestPlan = duration ? { ...workingPlan, constraints: [workingPlan.constraints, duration].filter(Boolean).join("\n") } : workingPlan;
-      const result = await client.action(api.coach.suggest, { message, history: previous, plan: forChat(requestPlan), hierarchy: contextForChat(workspace) });
+      const hierarchy = contextForChat(workspace);
+      const result = await client.action(api.coach.suggest, { message, history: previous, plan: forChat(requestPlan), hierarchy });
       const parsed = normalizePlan(result.plan);
       const highlightLines = new Set(calendarText({ dates: "", seasonHighlights: plan.seasonHighlights ?? [] }).split("\n"));
       parsed.dates = parsed.dates.split(/\r?\n/).filter((line) => !highlightLines.has(line.trim())).join("\n");
-      const [first, ...others] = parsed.blocks;
-      const trainingText = first?.title === trainingBlockTitle && !others.length
-        ? first.detail
-        : blocksToMarkdown(parsed.blocks.map(({ title, dates, focus, detail }) => ({ title, dates, focus, detail, individualNote: "" })));
+      const textOf = (candidate: SeasonPlan) => {
+        const [first, ...others] = candidate.blocks;
+        return first?.title === trainingBlockTitle && !others.length ? first.detail :
+          blocksToMarkdown(candidate.blocks.map(({ title, dates, focus, detail }) => ({ title, dates, focus, detail, individualNote: "" })));
+      };
+      let trainingText = textOf(parsed);
+      let original: string | null = null;
+      if (onApplyTraining) {
+        const readings = suggestion && !stale ? suggestionReadings : trainingReadings;
+        // Existing user passages are left alone, including open interpretations.
+        const { repairable: newIssues, protectedSources } = newAssistantIssues(trainingText, workingPlan.trainingText ?? "", readings);
+        if (trainingText !== (workingPlan.trainingText ?? "") && newIssues.length) {
+          setRepairing(true);
+          const passages = newIssues.slice(0, 4).map(({ source, reason }) => `${reason}:\n${source.slice(0, 500)}`).join("\n\n");
+          const instruction = `Überarbeite ausschließlich die Schreibweise des vorhandenen Trainingstextes, damit der Interpreter die folgenden Stellen lesen kann:\n${passages}\n\nErhalte Reihenfolge, Wiederholungen, Aufgaben, Pausen, Intensitäten und optionale oder unklare Angaben. Erfinde keine fehlenden Strecken oder Zeiten. Schreibe jede Serie auf eine eigene Zeile; wenn Runden unterschiedliche Teilserien enthalten, schreibe die Runden in der ursprünglichen Reihenfolge einzeln aus. Lass unauflösbare Angaben unverändert. Gib keine Gesamtsumme im Text an.`.slice(0, 4000);
+          try {
+            const repaired = await client.action(api.coach.suggest, { message: instruction, history: [],
+              plan: forChat({ ...requestPlan, trainingText }), hierarchy });
+            const candidate = normalizePlan(repaired.plan);
+            const revised = textOf(candidate);
+            if (acceptAssistantRewrite(trainingText, revised, readings, protectedSources)) {
+              original = trainingText;
+              trainingText = revised;
+            }
+          } catch { /* Keep the first suggestion if the notation retry fails. */ }
+          setRepairing(false);
+        }
+      }
       setHistory((current) => [...current, { role: "assistant", text: result.reply }]);
       if (!suggestion || stale) setSuggestionReadings(trainingReadings);
+      setOriginalVersion(original);
       setSuggestion({ base: workspace, original: currentPlan, draft: { ...parsed, trainingText } });
       setSelected(Object.keys(editable) as Field[]);
       setIncludeTraining(true);
@@ -91,6 +120,7 @@ export default function CoachChat({ workspace, plan, onApply, valid, embedded = 
       setDraft(message);
       setHistory(previous);
     } finally {
+      setRepairing(false);
       setBusy(false);
     }
   };
@@ -98,6 +128,7 @@ export default function CoachChat({ workspace, plan, onApply, valid, embedded = 
   const suggestionText = suggestion?.draft.trainingText ?? "";
   const suggestionCheck = checkTrainingText(suggestionText);
   const acceptedReadings = matchingReadings(suggestionCheck, suggestionReadings);
+  const review = reviewAssistantDraft(suggestionText, acceptedReadings);
   const selectSuggestionLine = (line: number) => {
     if (suggestionDetails.current) suggestionDetails.current.open = true;
     requestAnimationFrame(() => {
@@ -122,7 +153,7 @@ export default function CoachChat({ workspace, plan, onApply, valid, embedded = 
           <button type="button" className="coach-button" onClick={() => setDraft("Überarbeite das vorhandene Training und erkläre die wichtigsten Änderungen.")}>Training verbessern</button>
           <button type="button" className="coach-button" onClick={() => setDraft("Setze die methodische Technikreihe anhand der bisherigen Pläne fort. Benenne offene Annahmen.")}>Technikreihe fortsetzen</button>
         </div>
-        <button className="coach-button coach-button-primary" disabled={busy || !draft.trim()}>{busy ? "Vorschlag wird erstellt …" : suggestion ? "Vorschlag weiter bearbeiten" : "Vorschlag erstellen"}</button>
+        <button className="coach-button coach-button-primary" disabled={busy || !draft.trim()}>{busy ? repairing ? "Schreibweise wird geprüft …" : "Vorschlag wird erstellt …" : suggestion ? "Vorschlag weiter bearbeiten" : "Vorschlag erstellen"}</button>
       </form>}
       <details className="coach-assistant-context"><summary>Verwendeter Kontext und Datenschutz</summary>
         <p>Der aktuelle Entwurf, übergeordnete und benachbarte Pläne sowie bis zu fünf weitere frühere Schwimmeinheiten derselben Gruppe. Ohne Gruppe werden weitere Einheiten desselben Plans berücksichtigt. Persönliche Notizen bleiben lokal. Diese Inhalte und dein Auftrag werden an OpenAI gesendet.</p>
@@ -134,13 +165,18 @@ export default function CoachChat({ workspace, plan, onApply, valid, embedded = 
     <div className="coach-assistant-results" aria-live="polite">
       <div className="coach-assistant-result-heading"><h3>{suggestion ? "Vorschlag" : "Aktueller Entwurf"}</h3>
         {suggestion && <span className="coach-muted">Noch nicht übernommen</span>}</div>
-      {busy ? <p className="coach-muted">Der Vorschlag wird erstellt …</p> : suggestion ? <>
+      {busy ? <p className="coach-muted">{repairing ? "Offene Schreibweisen werden geprüft …" : "Der Vorschlag wird erstellt …"}</p> : suggestion ? <>
           {suggestionText === (suggestion.original.trainingText ?? "") && <p>Der Vorschlag enthält keine Änderung am Trainingstext.</p>}
           <LivePlan text={suggestionText} raw={suggestionCheck} check={withReadings(suggestionCheck, acceptedReadings)} composing={composing}
             onSelect={selectSuggestionLine} onChange={(source, reading) => setSuggestionReadings((current) => {
               const next = current.filter((item) => item.source !== source);
               return reading ? [...next, reading] : next;
             })} />
+          {review.statedTotals.length > 0 && <p className="coach-assistant-notice" role="status">{review.check.questions.length
+            ? "Die Gesamtsumme im Text ist nicht vollständig geprüft: Im Vorschlag sind Strecken offen."
+            : review.statedTotals.some((total) => total !== review.check.total)
+              ? "Die Gesamtsumme im Text weicht von der berechneten Strecke ab."
+              : "Die Gesamtsumme im Text berücksichtigt nur erkannte Strecken; unbezifferte Bestandteile bitte prüfen."}</p>}
           <details ref={suggestionDetails} className="coach-assistant-edit"><summary>Vorschlag als Text bearbeiten</summary>
             <label className="coach-field">Trainingstext<textarea ref={suggestionEditor} rows={8} value={suggestionText}
               onCompositionStart={() => setComposing(true)} onCompositionEnd={() => setComposing(false)}
@@ -155,6 +191,13 @@ export default function CoachChat({ workspace, plan, onApply, valid, embedded = 
               }} /></label>
           </details>
           {history.filter((message) => message.role === "assistant").slice(-1).map((message, index) => <p className="coach-assistant-reply" key={index}>{message.text}</p>)}
+          {originalVersion && <details><summary>Automatisch umformuliert · ursprünglichen Vorschlag vergleichen</summary>
+            <p className="coach-muted">Bitte prüfe, ob die Umformulierung deine Absicht und die Reihenfolge erhält.</p>
+            <TrainingText text={originalVersion} readings={suggestionReadings} interpret />
+            <button type="button" className="coach-button" onClick={() => {
+              setSuggestion({ ...suggestion, draft: { ...suggestion.draft, trainingText: originalVersion } }); setOriginalVersion(null);
+            }}>Ursprünglichen Vorschlag wiederherstellen</button>
+          </details>}
           {stale && <p role="alert">Der Plan oder Trainingstext wurde seit der Anfrage geändert. Bitte erstelle einen neuen Vorschlag.</p>}
           <div className="coach-actions"><button type="button" className="coach-button coach-button-primary" disabled={stale} onClick={() => {
             onApplyTraining(suggestionText, acceptedReadings); setSuggestion(null);
