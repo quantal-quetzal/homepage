@@ -387,6 +387,38 @@ test("BZ with a hyphen is recognized without treating ranges as a single zone", 
   assert.match(range!.task, /BZ-3-4/);
 });
 
+test("pauses, send-offs and intensity at sentence endings retain their notation", () => {
+  const text = "4 × 50 m Kraul locker, P. 15 s.\n3 × 100 m Kraul, BZ-2, @2:00.\n200 m locker, BZ-1.\n4 × 50 m Technik, GA1.";
+  const { series, total, questions } = checkTrainingText(text);
+  assert.equal(total, 900);
+  assert.deepEqual(questions, []);
+  assert.equal(series[0]?.rest, "15 s");
+  assert.equal(series[0]?.restNotation, "P. 15 s");
+  assert.equal(series[0]?.task, "Kraul locker.");
+  assert.equal(series[1]?.sendoffNotation, "@2:00");
+  assert.equal(series[1]?.rest, "");
+  assert.equal(series[1]?.zone, "2");
+  assert.equal(series[2]?.zone, "1");
+  assert.equal(series[3]?.intensity, "GA1");
+  assert.match(renderTrainingText(text), /class="coach-series-timing">P\. 15 s<\/span>/);
+  assert.equal(checkTrainingText("4 × 50 m Kraul, @2:00.5").series[0]?.sendoff, undefined);
+  assert.equal(checkTrainingText("4 × 50 m, P. 15 s.").series[0]?.task, "");
+});
+
+test("main-set control and adjustment stay attached to that series", () => {
+  const text = "400 m beliebig, BZ-1\n6 × 100 m Kraul, BZ-2, P. 20 s\n* Kontrolle: 100-m-Zeiten möglichst gleichmäßig\n* Steuerung: Bei Technikverlust Pause verlängern\n200 m beliebig, BZ-1";
+  const check = checkTrainingText(text);
+  assert.equal(check.total, 1200);
+  assert.deepEqual(check.questions, []);
+  assert.equal(check.series[1]?.zone, "2");
+  assert.equal(check.series[1]?.rest, "20 s");
+  assert.deepEqual(check.series[1]?.details?.map(({ text: item }) => item), [
+    "Kontrolle: 100-m-Zeiten möglichst gleichmäßig", "Steuerung: Bei Technikverlust Pause verlängern",
+  ]);
+  assert.equal(check.series[2]?.details, undefined);
+  assert.equal(check.series[2]?.zone, "1");
+});
+
 test("series notation works with pasted lines, Markdown lists and free notes", () => {
   const text = "## Technik\r\n- 4 × 50m locker\r\n- 4 x 50 Meter, Pause 1 min\r\n\r\n4X50 m **Kraul**\r\nTrainer gibt die nächste Aufgabe vor.";
   const check = checkTrainingText(text);
@@ -495,6 +527,17 @@ test("assistant retry protects pre-existing open Markdown list passages", () => 
   assert.equal(newAssistantIssues(existing, existing).repairable.length, 0);
   assert(acceptAssistantRewrite(next, existing + "\n\n4 × 50 m locker\n4 × 25 m locker", [], issues.protectedSources));
   assert(!acceptAssistantRewrite(next, "100 m K\n50 m locker\n100 m K\n50 m locker\n\n4 × 50 m locker\n4 × 25 m locker", [], issues.protectedSources));
+});
+
+test("assistant notation retry retains existing BZ, timing and control details", () => {
+  const main = "6 × 100 m Kraul, BZ-2, P. 20 s\n* Kontrolle: 100-m-Zeiten gleichmäßig\n* Steuerung: Bei Technikverlust Pause verlängern";
+  const ambiguous = "4 × 50 m locker, anschließend 4 × 25 m locker";
+  const original = main + "\n\n" + ambiguous;
+  const revised = main + "\n\n4 × 50 m locker\n4 × 25 m locker";
+  assert(acceptAssistantRewrite(original, revised));
+  assert(!acceptAssistantRewrite(original, revised.replace("BZ-2", "BZ-3")));
+  assert(!acceptAssistantRewrite(original, revised.replace("P. 20 s", "@2:00")));
+  assert(!acceptAssistantRewrite(original, revised.replace("100-m-Zeiten gleichmäßig", "zügig schwimmen")));
 });
 
 test("incomplete input, simple shorthand and invented model distances stay local", () => {

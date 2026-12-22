@@ -36,12 +36,13 @@ const bareMeters = new RegExp(`^(${meterNumber})\\s*m(?:eter)?$`, "i");
 const pyramid = /^(\d+(?:\s*[,–-]\s*\d+){2,})\s*m\s*:\s*(?=.*\bpyramide\b)/i;
 const subtotal = /^(?:gesamt(?:strecke|umfang)?|insgesamt|summe|zwischensumme|total)\b|^[Σ∑=]/i;
 const unitTime = String.raw`\d+(?:[.,:]\d+)?\s*(?:min(?:uten?)?|sek(?:unden?)?\.?|s|[″"”]|[′'’]{1,2})`;
-const pause = new RegExp(`(?:^|[\\s,;])(?:pause|p\\.?)\\s*[:=]?\\s*(${unitTime})(?=$|[\\s,;])|(?:^|[\\s,;])(${unitTime})\\s*(?:p\\.?|pause)(?=$|[\\s,;])`, "i");
-const sendoff = new RegExp(`(?:^|[\\s,;])(?:@|ab(?:gang)?\\.?\\s*[:=]?|auf\\s+)(\\s*(?:\\d*:\\d{2}|${unitTime}))(?=$|[\\s,;])`, "i");
+const timingEnd = String.raw`(?=$|[\s,;]|\.(?:\s|$))`;
+const pause = new RegExp(`(?:^|[\\s,;])(?:pause|p\\.?)\\s*[:=]?\\s*(${unitTime})${timingEnd}|(?:^|[\\s,;])(${unitTime})\\s*(?:p\\.?|pause)${timingEnd}`, "i");
+const sendoff = new RegExp(`(?:^|[\\s,;])(?:@|ab(?:gang)?\\.?\\s*[:=]?|auf\\s+)(\\s*(?:\\d*:\\d{2}|${unitTime}))${timingEnd}`, "i");
 // Only recognize explicit training codes or standalone color labels; never
 // translate between intensity systems or assign a meaning to a color.
-const intensity = /(?:^|[,;]\s*)(GA\s*[12]|EB|WSA|SA|ReKom|weiß|gelb|grün|blau|rot)(?=$|\s*[,;])/i;
-const zone = /(?:^|[\s,;])bz\s*[:=–-]?\s*([1-8])(?=$|[,;]|\s+(?![-–/+]))/i;
+const intensity = /(?:^|[,;]\s*)(GA\s*[12]|EB|WSA|SA|ReKom|weiß|gelb|grün|blau|rot)(?=$|\s*[,;]|\.(?:\s|$))/i;
+const zone = /(?:^|[\s,;])bz\s*[:=–-]?\s*([1-8])(?=$|[,;]|\.(?:\s|$)|\s+(?![-–/+]))/i;
 const partMeters = new RegExp(`(?<![\\d.,])(${meterNumber})\\s*m(?:eter)?\\b`, "gi");
 
 type Line = { line: number; text: string; wrapped?: boolean; alignedTotal?: boolean };
@@ -184,7 +185,8 @@ export function checkSeries(lines: Line[]): DistanceCheck {
     const departure = sendoff.exec(task);
     const effort = intensity.exec(task);
     task = task.replace(zone, " ").replace(pause, " ").replace(sendoff, " ").replace(intensity, " ").replace(/[,;]\s*([,;]|$)/g, "$1")
-      .trim().replace(/^[,;]+|[,;]+$/g, "").trim();
+      .replace(/[,;]\s*(?=\.(?:\s|$))/g, "").replace(/\s+\.(?=\s|$)/g, ".")
+      .trim().replace(/^[,;]+|[,;]+$/g, "").trim().replace(/^\.$/, "");
     result.total = addMeters(result.total, distance);
     sectionTotal = addMeters(sectionTotal, distance);
     const expression = ladder ? distances.map((part) => german.format(part)).join(" + ") + " m" :
