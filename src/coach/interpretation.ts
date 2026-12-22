@@ -1,5 +1,5 @@
-// Confirmed readings are bound to an exact source passage. Never execute model
-// output as an expression. Sums and products are always calculated here.
+// Confirmed readings are bound to an exact source passage. Sums and products
+// are always calculated locally. Older saved origins remain readable.
 export type Term = { rounds: number; count: number; meters: number };
 export type Reading = { source: string; terms: Term[]; origin: "ai" | "local" | "memory" };
 export type Passage = { line: number; end: number; reason: string; source: string; localOnly?: boolean };
@@ -20,7 +20,7 @@ export function validTerms(source: string, terms: unknown): terms is Term[] {
   }) && sumTerms(terms) <= 1000000;
 }
 
-export function validModelTerms(source: string, terms: unknown): terms is Term[] {
+function validLegacyTerms(source: string, terms: unknown): terms is Term[] {
   const distances = new Set(Array.from(source.matchAll(new RegExp(`(?<![\\d.,])(${meterNumber})\\s*m(?:eter)?\\b`, "gi")), (match) => parseMeters(match[1]!)));
   return validTerms(source, terms) && terms.every(({ meters }) => distances.has(meters));
 }
@@ -29,7 +29,7 @@ export function validReading(value: unknown): value is Reading {
   if (!value || typeof value !== "object") return false;
   const { source, terms, origin } = value as Reading;
   return typeof source === "string" && source.length <= 800 && ["local", "memory", "ai"].includes(origin) &&
-    (origin === "ai" ? validModelTerms(source, terms) : validTerms(source, terms));
+    (origin === "ai" ? validLegacyTerms(source, terms) : validTerms(source, terms));
 }
 
 export const sumTerms = (terms: Term[]) => terms.reduce((sum, term) => sum + term.rounds * term.count * Math.round(term.meters * 100), 0) / 100;
@@ -56,9 +56,4 @@ export function localTerms(source: string): Term[] | null {
   if (!match || /\d/.test(source.slice(match[0].length).replace(/\b(?:p|bz|pause)\s*\d+\s*s?\b/gi, ""))) return null;
   const terms = [{ rounds: 1, count: Number(match[1] ?? 1), meters: Number(match[2]) }];
   return validTerms(source, terms) ? terms : null;
-}
-
-export function canAsk(source: string) {
-  return complete(source) && !/^\d+\s*[x×]\s*\d+\s*[x×]\s*\d+\s*m\s*$/i.test(source) && !localTerms(source) && /\d+\s*m(?:eter)?\b/i.test(source) &&
-    !/\d[.,]\d+\s*m\b/i.test(source);
 }

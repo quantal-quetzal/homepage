@@ -1,10 +1,10 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ArrowDownToLine, ArrowLeft, Check, ChevronDown, ChevronRight, Pencil, Plus, Printer, Redo2, Trash2, Undo2 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import {
-  newPlanId, acceptsLooseSessions, alignSeasonWeeks, ensureMesoWeeks, fitsMesoWeek, isAutomaticWeek, isEmptyAutomaticWeek, hasSeasonWeeks, clearMacroTrainingFields, blockedText, dayValue, branchNodes, calendarText, frequencyLabel, dateLabel, emptyPlan, nextPlanKind,
+  newPlanId, acceptsLooseSessions, alignSeasonWeeks, ensureMesoWeeks, fitsMesoWeek, isAutomaticWeek, isEmptyAutomaticWeek, hasSeasonWeeks, clearMacroTrainingFields, blockedText, dayValue, branchNodes, calendarText, frequencyLabel, emptyPlan, nextPlanKind,
   automaticSessionVolume, hasTrainingPlan, periodIssue, periodLabel, planKindLabels, readWorkspace, sessionLevel, shortDateLabel, trainingTypeLabels, trainingTypeOf,
 } from "../coach/planning";
 import type { PlanNode, SeasonPlan, WorkspaceSnapshot } from "../coach/planning";
@@ -29,7 +29,6 @@ import ActionMenu from "../coach/ActionMenu";
 import { TrainingTypeField, TrainingTypePill } from "../coach/TrainingType";
 import "../styles/coach.css";
 
-const CoachChat = lazy(() => import("../coach/CoachChat"));
 const titleOf = (plan: SeasonPlan) => plan.title.trim() || planKindLabels[plan.kind];
 const rootId = "root";
 const sample: SeasonPlan = {
@@ -436,7 +435,6 @@ function CoachWorkspace({ workspace, historyTarget, save, onDraftCopy, confirmLe
                   onClick={() => { if (confirmLeave()) setTemplateId(activeNodeId); }}>Planwoche</button>}
                 <ActionMenu label="Aktionen" items={[
                   { label: "Drucken & exportieren", onSelect: () => switchView("Dokumente") },
-                  ...(import.meta.env.VITE_CONVEX_URL && !sessionLevel(plan) ? [{ label: "Planungsassistent", onSelect: () => switchView("KI & Ideen") }] : []),
                   ...(active && !isAutomaticWeek(active) ? [{ label: "Duplizieren", onSelect: copy }, { label: "Löschen", onSelect: () => removeNode(active), destructive: true }] : []),
                 ]} />
               </div> : <button className="coach-button" onClick={() => switchView("plan")}>Zurück zum Plan</button>}
@@ -513,11 +511,9 @@ function CoachWorkspace({ workspace, historyTarget, save, onDraftCopy, confirmLe
                 grandparent={parent} inheritedDates={levels.map((level) => blockedText(level.plan)).filter(Boolean).join("\n")}
                 onCancel={() => setShowWizard(false)} onCreate={createChildren} />}
             </div>}
-            {sessionLevel(plan) && <SessionEditor key={`${editorRevision}:${activeNodeId}`} plan={plan} workspace={workspace}
+            {sessionLevel(plan) && <SessionEditor key={`${editorRevision}:${activeNodeId}`} plan={plan}
               onDirty={(dirty) => { setWriting(dirty); onTrainingDirty(dirty); }} onSave={replacePlan} />}
           </>}
-          {tab === "KI & Ideen" && <Suspense fallback={<p>KI-Ansicht wird geladen …</p>}><CoachChat embedded workspace={workspace} plan={plan} onApply={replacePlan}
-            valid={(draft) => [draft.start, draft.end].every((value) => !value || Boolean(dateLabel(value))) && !periodIssue(draft, parent)} /></Suspense>}
           {tab === "Dokumente" && <CoachDocuments embedded workspace={workspace} plan={plan} options={printOptions} setOptions={setPrintOptions}
             annotations={printAnnotations} setAnnotations={setPrintAnnotations} printView={printView} setPrintView={setPrintView}
             preview={printContent(printView, true)} />}

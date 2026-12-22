@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Plus, X } from "lucide-react";
-import { draftAiAvailable, suggestDraftText } from "./draftAdvice";
 import { draftSeason, localDay } from "./quickPlanning";
 import {
   newPlanId, blockedText, firstIsoMonday, hasSeasonWeeks, weekInputDate, weekInputValue, isTarget, calendarText, childDrafts, dateLabel, dayValue, emptyPlan, eventsForPeriod, isoDay, mesoPhases, nextPlanKind, periodIssue, periodLabel,
@@ -185,8 +184,6 @@ function SeasonPreview({ draft, windows, onBack, onCancel, onCreate, asCopy }: {
   onBack: (workspace: WorkspaceSnapshot) => void; onCancel: () => void; onCreate: (workspace: WorkspaceSnapshot) => void;
 }) {
   const [snapshot, setSnapshot] = useState(draft);
-  const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState("");
   const macros = snapshot.subplans.filter(({ plan }) => plan.kind === "Makrozyklus");
   const mesos = snapshot.subplans.filter(({ plan }) => plan.kind === "Mesoplan");
   const [macroId, setMacroId] = useState(macros[0]?.id ?? "");
@@ -228,23 +225,6 @@ function SeasonPreview({ draft, windows, onBack, onCancel, onCreate, asCopy }: {
     setPhaseId("");
     setSnapshot((current) => ({ ...current, subplans: [...current.subplans.filter(({ parentId }) => parentId !== node.id), ...updated] }));
   };
-  const ai = async () => {
-    if (!macro) return;
-    const slots = [macro, ...selectedPhases];
-    setBusy(true);
-    setStatus("");
-    try {
-      const advice = await suggestDraftText(macro.plan, slots.map(({ plan }) => plan), "focus");
-      const goals = new Map(slots.map(({ id }, index) => [id, advice[index]]));
-      setSnapshot((current) => ({ ...current, subplans: current.subplans.map((node) => {
-        const goal = goals.get(node.id);
-        return goal ? { ...node, plan: { ...node.plan, goal } } : node;
-      }) }));
-      setStatus("Schwerpunkte sind in der Vorschau.");
-    } catch {
-      setStatus("Die KI konnte keine Schwerpunkte ergänzen. Der Entwurf ist weiter bearbeitbar.");
-    } finally { setBusy(false); }
-  };
   const phaseFields = (node: PlanNode) => <div className="coach-stack coach-phase-form">
     <div className="coach-fields">
       <label className="coach-field">Mesophase<select aria-label="Mesophase" value={node.plan.mesoPhase ?? ""}
@@ -269,16 +249,16 @@ function SeasonPreview({ draft, windows, onBack, onCancel, onCreate, asCopy }: {
   return <CreationDialog wide title="Vorschau" context={snapshot.rootPlan.title} onCancel={onCancel}>
     <form className="coach-dialog-form" onSubmit={(event) => {
       event.preventDefault();
-      if (!busy && !issues.length && macro) onCreate(snapshot);
+      if (!issues.length && macro) onCreate(snapshot);
     }}>
       <div className="coach-dialog-body coach-stack">
         {macros.length > 1 && <nav className="coach-season-macros" aria-label="Makrozyklen im Entwurf">
-          {macros.map((node) => <button key={node.id} type="button" className="coach-button" disabled={busy}
-            aria-pressed={node.id === macroId} onClick={() => { setMacroId(node.id); setPhaseId(""); setShowMacroEditor(false); setStatus(""); }}>
+          {macros.map((node) => <button key={node.id} type="button" className="coach-button"
+            aria-pressed={node.id === macroId} onClick={() => { setMacroId(node.id); setPhaseId(""); setShowMacroEditor(false); }}>
             <strong>{node.plan.title || "Makrozyklus"}</strong><small>{periodLabel(node.plan)}</small>
           </button>)}
         </nav>}
-        {macro && <fieldset className="coach-week-draft-fields" disabled={busy}>
+        {macro && <fieldset className="coach-week-draft-fields">
           <div className="coach-section-heading">
             <div><h3>{macro.plan.title}</h3>
               {macros.length === 1 && <p className="coach-muted">{periodLabel(macro.plan)}</p>}
@@ -321,16 +301,13 @@ function SeasonPreview({ draft, windows, onBack, onCancel, onCreate, asCopy }: {
             </li>)}
           </ol>
           {warnings.map((message) => <p className="coach-muted" key={message}>{message}</p>)}
-          {draftAiAvailable && <div><button className="coach-button" type="button" disabled={busy} onClick={() => void ai()}>
-            {busy ? "KI erstellt Schwerpunkte …" : "KI-Schwerpunkte für diesen Makrozyklus"}
-          </button></div>}
+
         </fieldset>}
         {issues.length > 0 && <ul className="coach-error">{issues.map((message) => <li key={message}>{message}</li>)}</ul>}
-        {status && <p role="status">{status}</p>}
       </div>
       <div className="coach-dialog-actions coach-actions">
-        <button className="coach-button coach-button-primary" disabled={busy || issues.length > 0 || !macro}>{asCopy ? "Als Kopie speichern" : "Planung übernehmen"}</button>
-        <button className="coach-link-action" type="button" disabled={busy} onClick={() => onBack(snapshot)}>Zurück</button>
+        <button className="coach-button coach-button-primary" disabled={issues.length > 0 || !macro}>{asCopy ? "Als Kopie speichern" : "Planung übernehmen"}</button>
+        <button className="coach-link-action" type="button" onClick={() => onBack(snapshot)}>Zurück</button>
       </div>
     </form>
   </CreationDialog>;

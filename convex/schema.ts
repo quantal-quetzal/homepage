@@ -51,6 +51,7 @@ export default defineSchema({
   plans: defineTable({
     accessKey: v.string(),
     ownerKey: v.optional(v.string()),
+    // Kept optional so previously stored records remain compatible.
     lastChatAt: v.optional(v.number()),
     chatDay: v.optional(v.string()),
     chatCount: v.optional(v.number()),

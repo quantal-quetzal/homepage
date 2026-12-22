@@ -4,13 +4,14 @@ import {
   createRouter,
   redirect,
 } from "@tanstack/react-router";
+import { lazy, Suspense } from "react";
 import App from "./App";
 import { publications } from "./data/publications";
 import PublicationPage from "./pages/PublicationPage";
 import SoftwarePage from "./pages/SoftwarePage";
 import TrainingPage from "./pages/TrainingPage";
 import WelcomePage from "./pages/WelcomePage";
-import CoachPage from "./pages/CoachPage";
+const CoachPage = lazy(() => import("./pages/CoachPage"));
 
 const rootRoute = createRootRoute({
   component: App,
@@ -38,7 +39,7 @@ const trainingRoute = createRoute({
 const coachRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/coach",
-  component: CoachPage,
+  component: () => <Suspense fallback={<p>Trainingswerkstatt wird geladen …</p>}><CoachPage /></Suspense>,
 });
 
 const dropoutPublicationRoute = createRoute({

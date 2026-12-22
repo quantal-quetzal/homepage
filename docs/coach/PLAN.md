@@ -81,14 +81,14 @@ Daraus ergeben sich zwei Arbeitsansichten **Woche** und **Plan**. Die Einheit is
 
 | Heute | Vorschlag | Warum |
 |---|---|---|
-| Fünf gleichrangige Reiter | Woche und Plan. Druck am geöffneten Inhalt, KI im jeweiligen Editor | Beim Wechsel aus der Woche muss klar sein, auf welchen Plan sich die Aktion bezieht. |
+| Fünf gleichrangige Reiter | Woche und Plan. Druck am geöffneten Inhalt | Beim Wechsel aus der Woche muss klar sein, auf welchen Plan sich die Aktion bezieht. |
 | Phasen als Reihe großer Schaltflächen über der Wochenliste | Eine Zeile mit aktuellem Schwerpunkt und nächstem relevanten Termin. Phasenwechsel am betreffenden Tag markieren | Auf dem Telefon soll die nächste Einheit sofort erreichbar sein. |
 | Planbaum auch neben der Woche | Baum links im Plan, aus der Woche mit einem Schritt erreichbar. Mobil als einblendbare Navigation | Den Baum zum Navigieren erhalten und der Tagesarbeit mehr Platz geben. |
 | Rahmen, Kalender, leere Anpassungskarte und Bearbeitung auf vielen Ebenen | Pro Ebene eine Hauptfläche. Leere optionale Bereiche auf eine Aktion reduzieren | Vorhandene Anpassungen bleiben sichtbar. Leere Formulare beanspruchen keinen Platz. |
 | JSON im Kopf jedes Vorhabens und in der Bibliothek | Sicherung im Vorhabenmenü und in der Bibliothek. Bei Speicherfehler sofort sichtbar | Sicherung und Gruppenausgabe haben unterschiedliche Empfänger. |
 | Zweig kopieren und löschen neben dem Titel | Ins Menü des gewählten Knotens, Löschen getrennt und mit Angabe der Folgen | Änderungen an ganzen Zweigen sind selten und folgenreich. |
 | Allgemeine Aktion „Unterpläne anlegen“ | Konkrete nächste Ebene nennen, etwa „Mikrozyklen planen“ | Der Trainer sieht das Ergebnis vor dem Klick. |
-| Eigene KI- und Dokumentenbereiche | Werkzeuge erst am passenden Inhalt öffnen. Unkonfigurierte Dienste ausblenden | Der vollständige Kernablauf funktioniert lokal. |
+| Eigene Dokumentenbereiche | Werkzeuge erst am passenden Inhalt öffnen. Unkonfigurierte Dienste ausblenden | Der vollständige Kernablauf funktioniert lokal. |
 
 Erst die neuen Zugänge bereitstellen, dann die alten entfernen. Keine vorhandenen Planwerte, Exportformate oder Importwege streichen. Wenn eine Funktion keinen belegbaren Platz im Hauptablauf hat, kommt sie zunächst ins Kontextmenü. Ihre endgültige Entfernung braucht eine eigene Entscheidung.
 
@@ -177,12 +177,6 @@ P0 bildet den wiederkehrenden Arbeitsablauf. P1 verbessert die gelegentliche Pla
 - **Vorschlag** „Ausgeben“ unterscheidet ausgewählten Plan (Druck, HTML, gegebenenfalls Docs), Ausarbeitung (Markdown) und gesamten Baum (CSV, gegebenenfalls Sheets). „Vorhaben sichern“ bleibt separat und benennt die enthaltenen persönlichen Daten. JSON-Import erzeugt ein weiteres Vorhaben.
 - **Abnahme** Gemeinsame Ausgabe mit Testnamen in privaten Feldern kontrollieren. Alte Formate und aktuelle Sicherung wieder öffnen. Beschädigter Import lässt vorhandene Projekte intakt. Bei Speicherfehler oder konkurrierendem Tab die eigene Fassung unmittelbar sichern können. Keine Live-Synchronisation.
 
-### U10 · Einen Vorschlag einholen (P1)
-
-- **Situation** Der Coach möchte den Schwerpunkt eines Mesos schärfen oder eine leere Ausarbeitung beginnen.
-- **Vorschlag** „Ideen“ am ausgewählten Plan öffnet die bestehende freie Anfrage. Im Entwurf nur passende Textvorschläge anbieten. Zielplan und übermittelte allgemeine Inhalte vor der Anfrage erkennbar machen. Unterschiede einzeln bearbeiten, annehmen oder verwerfen.
-- **Abnahme** Ohne KI bleibt jeder manuelle Weg vollständig. Bei Planwechsel oder zwischenzeitlicher Änderung keine veraltete Antwort anwenden. Keine automatischen Zonen, erfundenen Rettungsdisziplinen oder Regelangaben. Personenfelder bleiben ausgeschlossen. Freitext muss prüfbar sein.
-
 ### U11 · Verein, Kader und Gym gemeinsam betrachten (P2)
 
 Eine Athletin trainiert im Verein und Kader, absolviert dieselbe gemeinsame Einheit in beiden Kontexten und zusätzlich Krafttraining. Heute die Konsequenz bei A notieren. Später eine explizit verknüpfte Person mit zeitlichen Zugehörigkeiten, Planzuweisung und tatsächlicher Teilnahme getrennt modellieren. Eine gemeinsame Einheit pro Person einmal zählen. Externe Angaben nur mit Quelle, Zeitraum, Maß und Status vergleichen. Vorher mit einem Papierprototyp prüfen, ob eine persönliche Wochenansicht die Entscheidung tatsächlich verbessert.
@@ -197,7 +191,7 @@ Eine Kollegin kommentiert eine Einheit, eine Athletin meldet ihre eigene Durchf�
 |---|---|---|
 | 0 | Ausgangszustand mit zwei lokalen Testvorhaben sichern. Wege U1 bis U9 auf Desktop und Telefon protokollieren. [Tests](../../test/coach.test.ts) um Grenzfälle erweitern. | Die gleichen Ausgangsdaten lassen sich für Vorher und Nachher importieren. |
 | 1 | In [CoachPage](../../src/pages/CoachPage.tsx) Wochenzustand und Rücksprung anheben. Änderungen aus Rahmen, Anpassung und Text gemeinsam vor unbeabsichtigtem Verlassen schützen. | U2 besteht. Wechsel, Rückgängig, Löschen und Schließen verlieren keinen Entwurf unbemerkt. |
-| 2 | Direkte Wege Woche → Einheit → Ausdruck → Woche bauen. [Dokumente](../../src/coach/CoachDocuments.tsx), [KI](../../src/coach/CoachChat.tsx) am Ziel öffnen. Danach Reiter und leere Karten entfernen. [Responsive Layout](../../src/styles/coach.css) anpassen. | U4 bis U6 und U9 funktionieren mit Tastatur und mobil. Alle bisherigen Werkzeuge sind erreichbar. |
+| 2 | Direkte Wege Woche → Einheit → Ausdruck → Woche bauen. [Dokumente](../../src/coach/CoachDocuments.tsx) am Ziel öffnen. Danach Reiter und leere Karten entfernen. [Responsive Layout](../../src/styles/coach.css) anpassen. | U4 bis U6 und U9 funktionieren mit Tastatur und mobil. Alle bisherigen Werkzeuge sind erreichbar. |
 | 3 | In [quickPlanning](../../src/coach/quickPlanning.ts) die Zuordnung pro Tag und in [WeeklyOverview](../../src/coach/WeeklyOverview.tsx) die Vorschau mit Ziel und Quelle umsetzen. Änderungen gemeinsam speichern. | U3 einschließlich geteilter Woche und mehrfacher Vorlage besteht. |
 | 4 | [Anlage](../../src/coach/CreationDialog.tsx) aufteilen. Dieselbe Zuordnung für den Einzeleinstieg nutzen. Offene Zeiträume in [Planmodell](../../src/coach/planning.ts) und [Kalender](../../src/coach/CoachCalendar.tsx) prüfen. | U1 besteht, auch für den späteren Übergang zur Saison. Keine provisorische Parallelstruktur. |
 | 5 | Saisonvorschau und Vorlagen mit der neuen Terminlogik verbessern. [Periodisierung](../../src/coach/periodization.ts), Import und Ausgabe gemeinsam prüfen. | U7, U8 und U10 bestehen. Bei neuen gespeicherten Feldern sind Migration und Rückimport getestet. |

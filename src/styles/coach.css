@@ -121,9 +121,7 @@
   background: #fffefa;
 }
 .coach-stack { display: grid; gap: .95rem; min-width: 0; }
-.coach-fields, .coach-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
-.coach-compare p { white-space: pre-wrap; }
-.coach-compare strong { display: block; font-size: .875rem; }
+.coach-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
 .coach-field { display: grid; align-content: start; gap: .25rem; min-width: 0; font-size: .875rem; font-weight: 700; }
 .coach-field :is(input, textarea, select) {
   width: 100%;
@@ -242,7 +240,7 @@
 .coach-calendar-popover button { display: block; width: 100%; padding: .55rem .65rem; border: 0; border-radius: 4px; background: transparent; text-align: left; cursor: pointer; }
 .coach-calendar-popover button:is(:hover, :focus-visible) { background: #edf5ed; }
 .coach-calendar-popover .is-destructive { color: #983b37; }
-.coach-draft, .coach-inset, .coach-suggestion {
+.coach-draft, .coach-inset {
   min-width: 0;
   padding: .8rem;
   border: 1px solid var(--coach-border);
@@ -252,9 +250,6 @@
 .coach-draft { display: grid; gap: .65rem; }
 .coach-draft legend { padding: 0 .25rem; font-weight: 740; }
 
-.coach-chat-log, .coach-suggestion { display: grid; gap: .7rem; margin: .7rem 0; }
-.coach-chat-log p { width: fit-content; padding: .5rem .65rem; border-radius: 5px; background: #eee9fd; white-space: pre-wrap; }
-.coach-chat-log p[data-role="user"] { justify-self: end; background: var(--coach-green); }
 .coach-paper { padding: clamp(.9rem, 3vw, 2.1rem); border: 1px solid var(--coach-border); background: #fff; }
 .coach-paper header { padding-bottom: .7rem; border-bottom: 2px solid currentColor; }
 .coach-paper section { margin-top: 1rem; }
@@ -272,7 +267,7 @@
   .coach-tree { position: static; max-height: 15rem; }
 }
 @media (max-width: 480px) {
-  .coach-fields, .coach-compare { grid-template-columns: minmax(0, 1fr); }
+  .coach-fields { grid-template-columns: minmax(0, 1fr); }
   .coach-panel { padding: .8rem; }
 }
 @media print {
@@ -406,7 +401,6 @@
 .coach-training-text :is(td, th) { padding: .4rem .55rem; border: 1px solid var(--coach-border); text-align: left; }
 .coach-training-text th { background: #edf5ed; }
 .coach-training-text pre { overflow: auto; }
-.coach-training-compare { padding-block: .6rem; }
 .coach-workspace-main > .coach-stack { margin-top: .7rem; }
 
 @media (max-width: 580px) {
@@ -570,24 +564,6 @@ body:has(.coach-creation-dialog[open]) { overflow: hidden; }
 .coach-new-training { display: flex; flex-direction: column; min-height: 0; }
 .coach-session-editor .coach-dialog-body { overflow: visible; padding: 0; }
 .coach-session-editor .coach-dialog-actions { padding: .8rem 0 0; }
-.coach-assistant-dialog { width: min(1120px, calc(100% - 1.25rem)); max-height: min(92dvh, 950px); }
-.coach-assistant-workspace { display: grid; grid-template-columns: minmax(17rem, .8fr) minmax(0, 1.2fr); min-height: 0; overflow: auto; }
-.coach-assistant-request, .coach-assistant-results { display: grid; align-content: start; gap: .9rem; min-width: 0; padding: var(--dialog-space); }
-.coach-assistant-request { background: #f3f7f1; border-right: 1px solid var(--coach-border); }
-.coach-assistant-workspace :is(h3, h4, p) { margin: 0; }
-.coach-assistant-request form { gap: .8rem; }
-.coach-assistant-presets { display: flex; flex-wrap: wrap; gap: .4rem; }
-.coach-assistant-presets .coach-button { min-height: 32px; font-size: .82rem; padding: .3rem .55rem; }
-.coach-assistant-context p, .coach-assistant-edit .coach-field { margin-top: .6rem; }
-.coach-assistant-result-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; align-items: baseline; }
-.coach-assistant-preview { padding: .8rem; border: 1px solid var(--coach-border); border-radius: 6px; background: #f8faf6; }
-.coach-assistant-reply { white-space: pre-wrap; }
-.coach-assistant-notice { padding: .6rem .75rem; border-left: 3px solid #bc812c; background: #fff8e9; }
-@media screen and (max-width: 720px) {
-  .coach-assistant-workspace { grid-template-columns: minmax(0, 1fr); }
-  .coach-assistant-request { border-right: 0; border-bottom: 1px solid var(--coach-border); }
-}
-@media print { .coach-assistant-dialog { display: none; } }
 .coach-new-training .coach-dialog-body { gap: .75rem; }
 .coach-new-training .coach-training-input textarea { min-height: 9rem; height: clamp(9rem, 28dvh, 18rem); }
 .coach-new-training .coach-training-input .coach-format { order: 1; }
@@ -634,9 +610,6 @@ body:has(.coach-creation-dialog[open]) { overflow: hidden; }
 }
 .coach-source:hover { text-decoration: underline; }
 .coach-passage .coach-button { min-height: 34px; padding: .3rem .6rem; font-size: .84rem; }
-.coach-ai-opt { display: flex; gap: .5rem; align-items: flex-start; font-size: .86rem; font-weight: 700; }
-.coach-ai-opt input { margin-top: .18rem; accent-color: var(--coach-green-dark); }
-.coach-ai-opt small { display: block; font-size: .78rem; font-weight: 400; }
 .coach-app .coach-live-grid { container-type: inline-size; }
 @container (max-width: 690px) {
   .coach-live-grid > :is(.coach-training-input, .coach-live) { grid-column: 1/-1; }

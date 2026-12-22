@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { canAsk, validModelTerms } from "../src/coach/interpretation.ts";
+import { validReading } from "../src/coach/interpretation.ts";
 import { defaultPrintView } from "../src/coach/printView.ts";
 import { applyPlanWeek, inheritedPlanWeek, planWeekSource, updatePlanWeek } from "../src/coach/planWeek.ts";
 import { saveCalendarSession } from "../src/coach/weekCalendar.ts";
@@ -9,8 +9,6 @@ import { localSeriesTerms, matchingReadings, withReadings } from "../src/coach/s
 import { calendarEvents, calendarRange, clipRange, rangeScale, timelinePosition, unitDate } from "../src/coach/calendar.ts";
 import { checkTrainingText, renderPlainTrainingText, renderTrainingText } from "../src/coach/markdown.ts";
 import { continueMarkdownLine } from "../src/coach/markdownEditing.ts";
-import { contextForChat, forChat } from "../src/coach/assistantContext.ts";
-import { acceptAssistantRewrite, newAssistantIssues, reviewAssistantDraft } from "../src/coach/assistantReview.ts";
 import { highlightIssues, macroPhaseDrafts, seasonMacroDrafts } from "../src/coach/periodization.ts";
 import { destinations, weekSchedule, proposeSessions, placeSessions, calendarWeek, createWeeklyNodes, draftSeason, draftWeek, planningContext } from "../src/coach/quickPlanning.ts";
 import {
@@ -24,27 +22,6 @@ const saison: SeasonPlan = {
   volumeUnit: "km/Woche", sessions: "3", goal: "Technik festigen",
   dates: "20.03.2027 Wettkampf\n12.–13. Juni 2027 · Wettkampf\nTermin offen\n31.02.2027 · Fehler",
 };
-
-test("assistant context includes recent matching swim sessions across weeks and excludes private notes", () => {
-  const session = (title: string, start: string, group: string, type: "swim" | "strength" = "swim"): SeasonPlan => ({
-    ...emptyPlan, kind: "Trainingseinheit", title, start, end: start, group, trainingType: type,
-    trainingText: `200 m ${title}`, individualNote: "privat",
-    adjustments: [{ id: "a", athlete: "Name", volume: "", zone: "", note: "privat" }],
-  });
-  const workspace: WorkspaceSnapshot = { rootPlan: saison, activeNodeId: "current", subplans: [
-    { id: "old-week", parentId: "root", plan: { ...emptyPlan, kind: "Mikrozyklus" } },
-    { id: "week", parentId: "root", plan: { ...emptyPlan, kind: "Mikrozyklus" } },
-    { id: "previous", parentId: "old-week", plan: session("Technik", "2027-01-03", "A") },
-    { id: "other-group", parentId: "old-week", plan: session("Andere", "2027-01-04", "B") },
-    { id: "strength", parentId: "old-week", plan: session("Kraft", "2027-01-05", "A", "strength") },
-    { id: "current", parentId: "week", plan: session("Aktuell", "2027-01-10", "A") },
-  ] };
-  const context = contextForChat(workspace);
-  assert(context.subplans.some(({ id }) => id === "previous"));
-  assert(!context.subplans.some(({ id }) => id === "other-group" || id === "strength"));
-  assert(!JSON.stringify(context).includes("privat"));
-  assert.match(JSON.stringify(forChat(workspace.subplans[2]!.plan)), /200 m Technik/);
-});
 
 test("season drafts follow dated competitions and preserve undated parent entries", () => {
   const count = recommendedChildCount(saison, 0);
@@ -472,7 +449,7 @@ test("approved interpretations count exactly once and only for the matching pass
   assert.match(renderTrainingText(text, saved.subplans[0]!.plan.seriesHints), /Strecke · 800 m/);
 });
 
-test("assistant transfer preserves confirmed interpretations only for unchanged passages", () => {
+test("confirmed interpretations only apply to unchanged passages", () => {
   const source = "2x(4x50 m Technik + 100 m locker)";
   const reading = { source, terms: [{ rounds: 2, count: 4, meters: 50 }, { rounds: 2, count: 1, meters: 100 }], origin: "local" as const };
   const suggestion = "200 m locker\n" + source + "\n100 m ausschwimmen";
@@ -486,17 +463,6 @@ test("assistant transfer preserves confirmed interpretations only for unchanged 
   assert.equal(changed.questions.length, 1);
 });
 
-test("assistant review detects unresolved rounds and stated totals without counting optional distances", () => {
-  const text = "300 m locker\n\n3 Runden:\n- 100 m K gleichmäßig\n- 50 m K zügig\n\n4 × 50 m locker, anschließend 4 × 25 m locker\n\noptional 100 m\n\n**Schwimmumfang: 1.750 m**";
-  const review = reviewAssistantDraft(text);
-  assert.equal(review.check.total, 300);
-  assert.equal(review.repairable.length, 2);
-  assert.equal(review.check.questions.length, 3);
-  assert.deepEqual(review.statedTotals, [1750]);
-  assert.equal(review.comparableTotal, undefined);
-  assert(!review.repairable.some(({ source }) => source.includes("optional")));
-});
-
 test("an explicitly unspecified distance remains open instead of producing a complete total", () => {
   const check = checkTrainingText("300 m locker\nPuppestaffel – Strecke offen\n4 × 50 m Kraul");
   assert.equal(check.total, 500);
@@ -504,50 +470,11 @@ test("an explicitly unspecified distance remains open instead of producing a com
   assert.match(renderTrainingText("300 m locker\nPuppestaffel – Strecke offen\n4 × 50 m Kraul"), /Zwischensumme · 500 m/);
 });
 
-test("assistant notation retry keeps open choices and rejects a different known total", () => {
-  const original = "200 m locker\n\n2 Runden:\n- 100 m K\n- 50 m locker\n\noptional 100 m";
-  const safe = "200 m locker\n\n100 m K\n50 m locker\n100 m K\n50 m locker\n\noptional 100 m";
-  assert(acceptAssistantRewrite(original, safe));
-  assert(!acceptAssistantRewrite(original, safe.replace("optional 100 m", "100 m")));
-  assert(!acceptAssistantRewrite(original, safe.replace("100 m K", "200 m K")));
-  assert(!acceptAssistantRewrite(original, "200 m locker\n2 x 100 m K\n2 x 50 m locker\n\noptional 100 m"));
-  assert(!acceptAssistantRewrite(original, original));
-  assert(!acceptAssistantRewrite(original, safe, [], ["2 Runden:\n100 m K\n50 m locker"]));
-  const reading = { source: "2 Runden:\n100 m K\n50 m locker", terms: [{ rounds: 2, count: 1, meters: 100 }, { rounds: 2, count: 1, meters: 50 }], origin: "local" as const };
-  assert(!acceptAssistantRewrite(original, safe, [reading]));
-});
-
-test("assistant retry protects pre-existing open Markdown list passages", () => {
-  const existing = "2 Runden:\n- 100 m K\n- 50 m locker";
-  const next = existing + "\n\n4 × 50 m locker, anschließend 4 × 25 m locker";
-  const issues = newAssistantIssues(next, existing);
-  assert.equal(issues.repairable.length, 1);
-  assert.equal(issues.protectedSources.length, 1);
-  assert.match(issues.protectedSources[0]!, /^2 Runden:/);
-  assert.equal(newAssistantIssues(existing, existing).repairable.length, 0);
-  assert(acceptAssistantRewrite(next, existing + "\n\n4 × 50 m locker\n4 × 25 m locker", [], issues.protectedSources));
-  assert(!acceptAssistantRewrite(next, "100 m K\n50 m locker\n100 m K\n50 m locker\n\n4 × 50 m locker\n4 × 25 m locker", [], issues.protectedSources));
-});
-
-test("assistant notation retry retains existing BZ, timing and control details", () => {
-  const main = "6 × 100 m Kraul, BZ-2, P. 20 s\n* Kontrolle: 100-m-Zeiten gleichmäßig\n* Steuerung: Bei Technikverlust Pause verlängern";
-  const ambiguous = "4 × 50 m locker, anschließend 4 × 25 m locker";
-  const original = main + "\n\n" + ambiguous;
-  const revised = main + "\n\n4 × 50 m locker\n4 × 25 m locker";
-  assert(acceptAssistantRewrite(original, revised));
-  assert(!acceptAssistantRewrite(original, revised.replace("BZ-2", "BZ-3")));
-  assert(!acceptAssistantRewrite(original, revised.replace("P. 20 s", "@2:00")));
-  assert(!acceptAssistantRewrite(original, revised.replace("100-m-Zeiten gleichmäßig", "zügig schwimmen")));
-});
-
-test("incomplete input, simple shorthand and invented model distances stay local", () => {
-  for (const value of ["2x(50 m + 100 m", "100 m + 4", "100 m +", "100 m + 50 m P 20", "4x50", "2x4x50 m"]) {
-    assert.equal(canAsk(value), false, value);
-  }
-  assert.equal(canAsk("100 m + 50 m Mix"), true);
-  assert.equal(checkTrainingText("2x4x50 m").total, 400);
-  assert.equal(validModelTerms("4x50 m P 20s", [{ rounds: 1, count: 4, meters: 20 }]), false);
-  assert.equal(validModelTerms("4x50 m", [{ rounds: 1, count: 5, meters: 50 }]), false);
+test("legacy confirmed readings are validated and remain importable", () => {
+  const valid = { source: "4x50 m P 20s", terms: [{ rounds: 1, count: 4, meters: 50 }], origin: "ai" };
+  assert(validReading(valid));
+  assert(!validReading({ ...valid, terms: [{ rounds: 1, count: 4, meters: 20 }] }));
+  assert(!validReading({ ...valid, terms: [{ rounds: 1, count: 5, meters: 50 }] }));
 });
 
 test("live preview targets original lines and escapes tasks", () => {

@@ -77,7 +77,7 @@ Die **Planwoche** ist eine Vorlage für wiederkehrende Trainingstermine. Eine **
 
 Beispiel: Die Saison gibt montags um 17 Uhr Wasser vor. Der Makrozyklus zeigt diese Saison als Quelle. Ein Mesozyklus mit eigener Planwoche kann montags stattdessen Athletik vorgeben. Im Mikrozyklus darunter erscheint der Mesozyklus als Quelle. Erst beim Übernehmen entsteht der konkrete Termin.
 
-### Trainingsausarbeitung und KI
+### Trainingsausarbeitung
 
 Die Ausarbeitung ist Markdown in der Einheit. Der Editor unterstützt Überschriften, Listen und Tabellen. Enter übernimmt Einrückungen und Listenzeichen, zählt nummerierte Listen weiter und beendet eine leere Listenzeile; Strg/⌘+Enter speichert weiterhin. Die Live-Vorschau aktualisiert sich nach einer kurzen Schreibpause. Erkannte Serien sind anklickbar und führen zur betreffenden Zeile. Direkt folgende beschreibende Markdown-Listen erscheinen als Details der Serie; nach einem Doppelpunkt ist auch eine Leerzeile möglich. Listen mit eigenen oder unklaren Strecken bleiben eigenständig und werden nicht als bloße Details umgedeutet.
 
@@ -97,11 +97,9 @@ Der lokale Rechner erkennt eindeutige Meterangaben und zeigt für das Beispiel 1
 
 Aus dem Beispiel-PDF für Wochenpläne sind unter anderem `8x12,5m`, `2x6x25m`, Teilstrecken wie `4x50m: 25m Technik + 25m Kraul` und beschriftete Pyramiden als Testfälle abgedeckt. Eindeutige Teilstrecken werden nicht zur bereits angegebenen Strecke addiert. Angaben wie `P. 20’’` bleiben Pausen, und Abgänge wie `@70’’` erscheinen getrennt in ihrer ursprünglichen Schreibweise. Ein klar abgesetzter Summenwert wird nicht erneut addiert. Bei einer mehrdeutigen Summe oder einer aktiven Serienpause bleibt die Stelle offen. Rundenblöcke wie „3x folgendes“ und Stationsangaben können eine lokale Rechnung zur Bestätigung anbieten. Bei mehrspaltigen PDF-Plänen jeweils den Text einer Einheit aus ihrer Spalte kopieren.
 
-Die optionale Schaltung **KI für diesen Entwurf** sendet nach einer Schreibpause geeignete, noch offene Serien mit Meterangaben. Unvollständige Klammern und abgebrochene Pausenangaben warten. Nur die betreffenden Passagen werden übermittelt. Sie können persönliche Angaben enthalten. Der Editor rechnet die vorgeschlagenen Faktoren lokal und übernimmt die Lesart erst nach Bestätigung. **Lokal merken** speichert bis zu 60 bestätigte Passagen im Browser. **Vergessen** entfernt diese Merkhilfe. Der Originaltext bleibt erhalten.
+Lokale Lesarten können nach Bestätigung mit **Lokal merken** im Browser gespeichert und mit **Vergessen** entfernt werden. Der Originaltext bleibt erhalten.
 
 Eine Einheit kann als Schwimmen, Kraft oder Sonstiges gekennzeichnet werden. Kraft und Sonstiges zeigen den Text ohne Schwimmrechnung; Umfang und Einheit werden manuell eingetragen. Ältere Einheiten ohne Kennzeichnung behalten die bisherige Schwimmrechnung, bis die Trainingsart geändert wird.
-
-**Vorschläge holen** ist ein separater KI-Ablauf für Vorschläge zum ausgewählten Plan. Er nutzt begrenzten Kontext aus der Hierarchie. Felder werden zur Übernahme angeboten. Explizite individuelle und Planwochen-Daten gehören nicht zum allgemeinen KI-Kontext. Freitexte können weiterhin persönliche Angaben enthalten. Die Serienerkennung wurde lokal mit simulierten Antworten geprüft. Für eine reale Anfrage muss die zugehörige Action auf dem konfigurierten Backend verfügbar sein.
 
 ## Zielzustand
 
@@ -153,11 +151,9 @@ Ein Trainer soll eine fertige Gliederung wieder öffnen und in Ruhe prüfen kön
 
 | Einstellung | Verwendung |
 |---|---|
-| `VITE_CONVEX_URL` | Optionaler Convex-Endpunkt für KI-Funktionen. Die Planbibliothek selbst liest und schreibt im Browser. |
-| `OPENAPI_API_KEY` | Server-Secret für die vorhandenen Convex-Actions. In der Anwendung wird es auf dem Server gelesen. |
 | `VITE_GOOGLE_CLIENT_ID` | Optionaler Browser-Client für Google OAuth mit passendem Origin. Google Identity wird erst für den direkten Export geladen. Der Export verwendet `drive.file`. |
 
-`/coach` ist clientseitig und mit `noindex, nofollow` versehen. Das steuert die Indexierung. Zugangsrechte für veröffentlichte Dienste sind separat zu regeln. Die KI-Actions nutzen die Responses API mit `store: false`. Vor Änderungen an Convex gelten die Hinweise in [AGENTS.md](../../AGENTS.md) und die Dokumentation der im Projekt installierten Version.
+`/coach` ist clientseitig und mit `noindex, nofollow` versehen. Das steuert die Indexierung. Zugangsrechte für veröffentlichte Dienste sind separat zu regeln. Vor Änderungen an Convex gelten die Hinweise in [AGENTS.md](../../AGENTS.md) und die Dokumentation der im Projekt installierten Version.
 
 ## Entwicklung und Funktionsprüfung
 
@@ -179,8 +175,7 @@ In Vite die Route `/coach` öffnen. Die lokale Arbeit mit Plänen, die Kalenderf
 | Planwoche, Vererbung und Übernahme | [PlanWeekDialog.tsx](../../src/coach/PlanWeekDialog.tsx), [planWeek.ts](../../src/coach/planWeek.ts) |
 | Kalenderwoche, Einträge und Zuordnung | [WeeklyOverview.tsx](../../src/coach/WeeklyOverview.tsx), [WeekCalendar.tsx](../../src/coach/WeekCalendar.tsx), [weekCalendar.ts](../../src/coach/weekCalendar.ts), [quickPlanning.ts](../../src/coach/quickPlanning.ts) |
 | Planmodell, Migrationen und lokale Bibliothek | [planning.ts](../../src/coach/planning.ts), [storage.ts](../../src/coach/storage.ts) |
-| Ausarbeitung, lokale Streckenrechnung und KI-Vorschläge je Serie | [TrainingEditor.tsx](../../src/coach/TrainingEditor.tsx), [LivePlan.tsx](../../src/coach/LivePlan.tsx), [series.ts](../../src/coach/series.ts), [interpretation.ts](../../src/coach/interpretation.ts) |
-| Allgemeine KI-Ideen und Server-Actions | [CoachChat.tsx](../../src/coach/CoachChat.tsx), [coach.ts](../../convex/coach.ts) |
+| Ausarbeitung und lokale Streckenrechnung | [TrainingEditor.tsx](../../src/coach/TrainingEditor.tsx), [LivePlan.tsx](../../src/coach/LivePlan.tsx), [series.ts](../../src/coach/series.ts), [interpretation.ts](../../src/coach/interpretation.ts) |
 | Druck, Formate und lokalisierte Darstellung | [CoachDocuments.tsx](../../src/coach/CoachDocuments.tsx), [exports.ts](../../src/coach/exports.ts), [coach.css](../../src/styles/coach.css) |
 | Regressionen für Planung, Kalender, Migration und Text | [coach.test.ts](../../test/coach.test.ts) |
 
@@ -191,7 +186,7 @@ Für Änderungen an der Bedienung zusätzlich im Browser prüfen:
 3. Einen Makro in Mesophasen unterteilen und speichern. Die zugehörigen Wochen öffnen. Mit einer belegten Woche erneut planen und kontrollieren, dass die Einheit erhalten bleibt.
 4. Eine Saison-Planwoche anlegen. In einer Woche den angezeigten Ursprung prüfen und Einträge übernehmen. Erneut übernehmen und auf Duplikate prüfen. Eine lokale Vorlage und anschließend eine leere Vorlage setzen. Vorhandene Kalendertermine müssen dabei erhalten bleiben.
 5. Eine Einheit frei benennen, ohne Uhrzeit speichern, danach in das Zeitraster ziehen und verlängern. Beim Wechsel in die Ausarbeitung muss der Eintrag mitsamt Zeit und Dauer erhalten bleiben.
-6. Ein Training mit einer einfachen Serie und einer offenen Passage speichern. Vorschau, Ausdruck und Wiederöffnung vergleichen. KI-Verhalten bei verspäteter oder fehlerhafter Antwort mit simuliertem Backend prüfen.
+6. Ein Training mit einer einfachen Serie und einer offenen Passage speichern. Vorschau, Ausdruck und Wiederöffnung vergleichen. Lokale Lesarten bestätigen und nach erneutem Öffnen prüfen.
 7. Eine ältere und eine aktuelle JSON-Sicherung importieren. Zeiträume, Einheiten, Planwochen und bestätigte Streckenlesarten prüfen. Einen ungültigen Import mit einer bestehenden Bibliothek testen.
 8. Planbaum, Kalenderhorizontal-Scroll und Dialoge auf Smartphonebreite sowie mit Tastatur bedienen.
 
@@ -199,7 +194,7 @@ Für Änderungen an der Bedienung zusätzlich im Browser prüfen:
 
 Die Trainingswerkstatt bildet Zeiträume und Entscheidungen ab. Zykluslängen und Tapering sind editierbare Planungshilfen. Die Vierwochen-Grenze für vorgeschlagene Grundlagenblöcke ist eine Produktentscheidung. Die Größenordnung des Taperings orientiert sich an einer [Meta-Analyse zum Ausdauersport](https://pmc.ncbi.nlm.nih.gov/articles/PMC10171681/).
 
-Konkrete Trainingsrealität und ausdrücklich gesetzte Ziele haben Vorrang. Schwimm-BZ 1–8 stammen aus dem Schwimmtraining. Für Rettungssport sind die jeweiligen Verbandsunterlagen und Angaben der Trainerin oder des Trainers maßgeblich. KI dient zur Strukturierung und soll fehlende Disziplinen, Regeln, Geräte, Distanzen oder Sicherheitsvorgaben offenlassen.
+Konkrete Trainingsrealität und ausdrücklich gesetzte Ziele haben Vorrang. Schwimm-BZ 1–8 stammen aus dem Schwimmtraining. Für Rettungssport sind die jeweiligen Verbandsunterlagen und Angaben der Trainerin oder des Trainers maßgeblich.
 
 ### Referenzseiten
 

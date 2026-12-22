@@ -8,9 +8,7 @@
  * @module
  */
 
-import type * as coach from "../coach.js";
 import type * as plans from "../plans.js";
-import type * as swimPlanningPrinciples from "../swimPlanningPrinciples.js";
 
 import type {
   ApiFromModules,
@@ -19,9 +17,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
-  coach: typeof coach;
   plans: typeof plans;
-  swimPlanningPrinciples: typeof swimPlanningPrinciples;
 }>;
 
 /**
