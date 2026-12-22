@@ -58,12 +58,12 @@ export default function CoachChat({ workspace, plan, onApply, valid, embedded = 
     setDraft("");
     setBusy(true);
     setError("");
-    setSuggestion(null);
     try {
       const client = new ConvexHttpClient(url, { logger: false });
       const currentPlan = onApplyTraining ? { ...plan, trainingText: trainingDraft ?? "" } : plan;
       const duration = onApplyTraining && plan.slot?.duration ? `Verfügbare Zeit: ${plan.slot.duration} Minuten.` : "";
-      const requestPlan = duration ? { ...currentPlan, constraints: [currentPlan.constraints, duration].filter(Boolean).join("\n") } : currentPlan;
+      const workingPlan = onApplyTraining && suggestion && !stale ? { ...currentPlan, trainingText: suggestion.draft.trainingText ?? "" } : currentPlan;
+      const requestPlan = duration ? { ...workingPlan, constraints: [workingPlan.constraints, duration].filter(Boolean).join("\n") } : workingPlan;
       const result = await client.action(api.coach.suggest, { message, history: previous, plan: forChat(requestPlan), hierarchy: contextForChat(workspace) });
       const parsed = normalizePlan(result.plan);
       const highlightLines = new Set(calendarText({ dates: "", seasonHighlights: plan.seasonHighlights ?? [] }).split("\n"));
@@ -85,44 +85,55 @@ export default function CoachChat({ workspace, plan, onApply, valid, embedded = 
     }
   };
 
-  if (onApplyTraining) return <section className="coach-assistant" aria-label="Trainingsplanassistent">
-    <div><h3>Trainingsplanassistent</h3><p className="coach-muted">{[plan.title || "Trainingseinheit", plan.start, plan.group, plan.slot?.duration && `${plan.slot.duration} Min.`].filter(Boolean).join(" · ")}</p></div>
-    <details><summary>Welcher Kontext wird verwendet?</summary>
-      <p>Der aktuelle Entwurf, übergeordnete und benachbarte Pläne sowie bis zu fünf weitere frühere Schwimmeinheiten derselben Gruppe. Ohne Gruppe werden weitere Einheiten desselben Plans berücksichtigt. Persönliche Notizen bleiben lokal. Diese Inhalte und dein Auftrag werden an OpenAI gesendet.</p>
-      <ul>{contextForChat(workspace).subplans.filter(({ plan: item }) => item.kind === "Trainingseinheit" && item.start && item.start < plan.start && (!plan.group || item.group === plan.group))
-        .sort((a, b) => b.plan.start.localeCompare(a.plan.start)).slice(0, 5).map(({ id, plan: item }) => <li key={id}>{[item.start, item.title].filter(Boolean).join(" · ")}</li>)}</ul>
-    </details>
-    {!url ? <p>Der Assistent ist hier nicht eingerichtet.</p> : <>
-      <form className="coach-stack" onSubmit={(event) => void send(event)}>
-        <label className="coach-field">Was möchtest du planen oder ändern?<textarea rows={3} value={draft} maxLength={4000} placeholder="Zum Beispiel: Schnelligkeit mit Puppe als Schwerpunkt" onChange={(event) => setDraft(event.target.value)} /></label>
-        <div className="coach-actions"><button type="button" className="coach-button" onClick={() => setDraft("Schlage eine passende Schwimmeinheit für diesen Plan vor.")}>Einheit vorschlagen</button>
+  if (onApplyTraining) return <div className="coach-assistant-workspace" aria-label="Trainingsplanassistent">
+    <div className="coach-assistant-request">
+      <h3>Dein Auftrag</h3>
+      <p className="coach-muted">Beschreibe dein Ziel. Der Assistent berücksichtigt den aktuellen Entwurf und den Plankontext.</p>
+      {!url ? <p>Der Assistent ist hier nicht eingerichtet.</p> : <form className="coach-stack" onSubmit={(event) => void send(event)}>
+        <label className="coach-field">Was möchtest du planen oder ändern?<textarea rows={4} value={draft} maxLength={4000} placeholder="Zum Beispiel: Schnelligkeit mit Puppe als Schwerpunkt" onChange={(event) => setDraft(event.target.value)} /></label>
+        <div className="coach-assistant-presets" aria-label="Auftrag auswählen">
+          <button type="button" className="coach-button" onClick={() => setDraft("Schlage eine passende Schwimmeinheit für diesen Plan vor.")}>Einheit vorschlagen</button>
           <button type="button" className="coach-button" onClick={() => setDraft("Überarbeite das vorhandene Training und erkläre die wichtigsten Änderungen.")}>Training verbessern</button>
-          <button type="button" className="coach-button" onClick={() => setDraft("Setze die methodische Technikreihe anhand der bisherigen Pläne fort. Benenne offene Annahmen.")}>Technikreihe fortsetzen</button></div>
-        <div><button className="coach-button coach-button-primary" disabled={busy || !draft.trim()}>{busy ? "Vorschlag wird erstellt …" : "Vorschlag erstellen"}</button></div>
-      </form>
+          <button type="button" className="coach-button" onClick={() => setDraft("Setze die methodische Technikreihe anhand der bisherigen Pläne fort. Benenne offene Annahmen.")}>Technikreihe fortsetzen</button>
+        </div>
+        <button className="coach-button coach-button-primary" disabled={busy || !draft.trim()}>{busy ? "Vorschlag wird erstellt …" : suggestion ? "Vorschlag weiter bearbeiten" : "Vorschlag erstellen"}</button>
+      </form>}
+      <details className="coach-assistant-context"><summary>Verwendeter Kontext und Datenschutz</summary>
+        <p>Der aktuelle Entwurf, übergeordnete und benachbarte Pläne sowie bis zu fünf weitere frühere Schwimmeinheiten derselben Gruppe. Ohne Gruppe werden weitere Einheiten desselben Plans berücksichtigt. Persönliche Notizen bleiben lokal. Diese Inhalte und dein Auftrag werden an OpenAI gesendet.</p>
+        <ul>{contextForChat(workspace).subplans.filter(({ plan: item }) => item.kind === "Trainingseinheit" && item.start && item.start < plan.start && (!plan.group || item.group === plan.group))
+          .sort((a, b) => b.plan.start.localeCompare(a.plan.start)).slice(0, 5).map(({ id, plan: item }) => <li key={id}>{[item.start, item.title].filter(Boolean).join(" · ")}</li>)}</ul>
+      </details>
       {error && <p role="alert" className="coach-error">{error}</p>}
-      {history.filter((message) => message.role === "assistant").slice(-1).map((message, index) => <p className="coach-assistant-reply" key={index}>{message.text}</p>)}
-      {suggestion && <div className="coach-suggestion">
-        <h4>Vorschlag</h4>
+    </div>
+    <div className="coach-assistant-results" aria-live="polite">
+      <div className="coach-assistant-result-heading"><h3>{suggestion ? "Vorschlag" : "Aktueller Entwurf"}</h3>
+        {suggestion && <span className="coach-muted">Noch nicht übernommen</span>}</div>
+      {busy ? <p className="coach-muted">Der Vorschlag wird erstellt …</p> : suggestion ? <>
         {suggestion.draft.trainingText !== suggestion.original.trainingText ? <>
-          <TrainingText text={suggestion.draft.trainingText || "—"} interpret />
-          <label className="coach-field">Vorschlag bearbeiten<textarea rows={6} value={suggestion.draft.trainingText ?? ""} onChange={(event) => setSuggestion({ ...suggestion, draft: { ...suggestion.draft, trainingText: event.target.value } })}
-            onKeyDown={(event) => {
-              if (event.key !== "Enter" || event.nativeEvent.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-              const field = event.currentTarget;
-              const edit = continueMarkdownLine(field.value, field.selectionStart, field.selectionEnd);
-              if (!edit) return;
-              event.preventDefault();
-              applyMarkdownEdit(field, edit, (value) => setSuggestion((current) => current && { ...current, draft: { ...current.draft, trainingText: value } }));
-            }} /></label>
+          <div className="coach-assistant-preview"><TrainingText text={suggestion.draft.trainingText || "—"} interpret /></div>
+          <details className="coach-assistant-edit"><summary>Vorschlag als Text bearbeiten</summary>
+            <label className="coach-field">Trainingstext<textarea rows={8} value={suggestion.draft.trainingText ?? ""} onChange={(event) => setSuggestion({ ...suggestion, draft: { ...suggestion.draft, trainingText: event.target.value } })}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter" || event.nativeEvent.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+                const field = event.currentTarget;
+                const edit = continueMarkdownLine(field.value, field.selectionStart, field.selectionEnd);
+                if (!edit) return;
+                event.preventDefault();
+                applyMarkdownEdit(field, edit, (value) => setSuggestion((current) => current && { ...current, draft: { ...current.draft, trainingText: value } }));
+              }} /></label>
+          </details>
+          {history.filter((message) => message.role === "assistant").slice(-1).map((message, index) => <p className="coach-assistant-reply" key={index}>{message.text}</p>)}
           {stale && <p role="alert">Der Plan oder Trainingstext wurde seit der Anfrage geändert. Bitte erstelle einen neuen Vorschlag.</p>}
           <div className="coach-actions"><button type="button" className="coach-button coach-button-primary" disabled={stale} onClick={() => {
             onApplyTraining(suggestion.draft.trainingText ?? ""); setSuggestion(null);
           }}>In den Editor übernehmen</button><button type="button" className="coach-button" onClick={() => setSuggestion(null)}>Verwerfen</button></div>
-        </> : <p>Der Vorschlag enthält keine Änderung am Trainingstext.</p>}
-      </div>}
-    </>}
-  </section>;
+          {trainingDraft?.trim() && <details><summary>Bisheriger Entwurf</summary><TrainingText text={trainingDraft} interpret /></details>}
+        </> : <><p>Der Vorschlag enthält keine Änderung am Trainingstext.</p>
+          {history.filter((message) => message.role === "assistant").slice(-1).map((message, index) => <p className="coach-assistant-reply" key={index}>{message.text}</p>)}</>}
+      </> : trainingDraft?.trim() ? <div className="coach-assistant-preview"><TrainingText text={trainingDraft} interpret /></div> :
+        <p className="coach-muted">Hier erscheint dein Trainingsvorschlag.</p>}
+    </div>
+  </div>;
 
   return <section className={embedded ? "coach-stack" : "coach-panel"}>
     <h2>Planungsassistent</h2>
