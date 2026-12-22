@@ -1,8 +1,12 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../../convex/_generated/api";
 import { calendarText, blocksToMarkdown, normalizePlan, planKindLabels, sessionLevel, trainingTypeOf } from "./planning";
 import { TrainingText } from "./TrainingEditor";
+import { LivePlan } from "./LivePlan";
+import { checkTrainingText } from "./markdown";
+import { matchingReadings, withReadings } from "./series";
+import type { Reading } from "./interpretation";
 import { applyMarkdownEdit, continueMarkdownLine } from "./markdownEditing";
 import type { SeasonPlan, WorkspaceSnapshot } from "./planning";
 import { contextForChat, forChat, trainingBlockTitle } from "./assistantContext";
@@ -18,20 +22,25 @@ const editable = {
 type Field = keyof typeof editable;
 
 
-export default function CoachChat({ workspace, plan, onApply, valid, embedded = false, trainingDraft, onApplyTraining }: {
+export default function CoachChat({ workspace, plan, onApply, valid, embedded = false, trainingDraft, trainingReadings = [], onApplyTraining }: {
   workspace: WorkspaceSnapshot;
   plan: SeasonPlan;
   onApply: (plan: SeasonPlan) => void;
   valid: (plan: SeasonPlan) => boolean;
   embedded?: boolean;
   trainingDraft?: string;
-  onApplyTraining?: (text: string) => void;
+  trainingReadings?: Reading[];
+  onApplyTraining?: (text: string, readings: Reading[]) => void;
 }) {
   const [history, setHistory] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
+  const [suggestionReadings, setSuggestionReadings] = useState<Reading[]>([]);
+  const [composing, setComposing] = useState(false);
+  const suggestionEditor = useRef<HTMLTextAreaElement>(null);
+  const suggestionDetails = useRef<HTMLDetailsElement>(null);
   const [selected, setSelected] = useState<Field[]>([]);
   const [includeTraining, setIncludeTraining] = useState(true);
   const fields = suggestion ? (Object.keys(editable) as Field[]).filter((key) => suggestion.original[key] !== suggestion.draft[key]) : [];
@@ -73,6 +82,7 @@ export default function CoachChat({ workspace, plan, onApply, valid, embedded = 
         ? first.detail
         : blocksToMarkdown(parsed.blocks.map(({ title, dates, focus, detail }) => ({ title, dates, focus, detail, individualNote: "" })));
       setHistory((current) => [...current, { role: "assistant", text: result.reply }]);
+      if (!suggestion || stale) setSuggestionReadings(trainingReadings);
       setSuggestion({ base: workspace, original: currentPlan, draft: { ...parsed, trainingText } });
       setSelected(Object.keys(editable) as Field[]);
       setIncludeTraining(true);
@@ -83,6 +93,22 @@ export default function CoachChat({ workspace, plan, onApply, valid, embedded = 
     } finally {
       setBusy(false);
     }
+  };
+
+  const suggestionText = suggestion?.draft.trainingText ?? "";
+  const suggestionCheck = checkTrainingText(suggestionText);
+  const acceptedReadings = matchingReadings(suggestionCheck, suggestionReadings);
+  const selectSuggestionLine = (line: number) => {
+    if (suggestionDetails.current) suggestionDetails.current.open = true;
+    requestAnimationFrame(() => {
+      const field = suggestionEditor.current;
+      if (!field) return;
+      const before = field.value.split("\n").slice(0, line - 1);
+      const start = before.join("\n").length + (line > 1 ? 1 : 0);
+      const end = field.value.indexOf("\n", start);
+      field.focus();
+      field.setSelectionRange(start, end === -1 ? field.value.length : end);
+    });
   };
 
   if (onApplyTraining) return <div className="coach-assistant-workspace" aria-label="Trainingsplanassistent">
@@ -109,10 +135,16 @@ export default function CoachChat({ workspace, plan, onApply, valid, embedded = 
       <div className="coach-assistant-result-heading"><h3>{suggestion ? "Vorschlag" : "Aktueller Entwurf"}</h3>
         {suggestion && <span className="coach-muted">Noch nicht übernommen</span>}</div>
       {busy ? <p className="coach-muted">Der Vorschlag wird erstellt …</p> : suggestion ? <>
-        {suggestion.draft.trainingText !== suggestion.original.trainingText ? <>
-          <div className="coach-assistant-preview"><TrainingText text={suggestion.draft.trainingText || "—"} interpret /></div>
-          <details className="coach-assistant-edit"><summary>Vorschlag als Text bearbeiten</summary>
-            <label className="coach-field">Trainingstext<textarea rows={8} value={suggestion.draft.trainingText ?? ""} onChange={(event) => setSuggestion({ ...suggestion, draft: { ...suggestion.draft, trainingText: event.target.value } })}
+          {suggestionText === (suggestion.original.trainingText ?? "") && <p>Der Vorschlag enthält keine Änderung am Trainingstext.</p>}
+          <LivePlan text={suggestionText} raw={suggestionCheck} check={withReadings(suggestionCheck, acceptedReadings)} composing={composing}
+            onSelect={selectSuggestionLine} onChange={(source, reading) => setSuggestionReadings((current) => {
+              const next = current.filter((item) => item.source !== source);
+              return reading ? [...next, reading] : next;
+            })} />
+          <details ref={suggestionDetails} className="coach-assistant-edit"><summary>Vorschlag als Text bearbeiten</summary>
+            <label className="coach-field">Trainingstext<textarea ref={suggestionEditor} rows={8} value={suggestionText}
+              onCompositionStart={() => setComposing(true)} onCompositionEnd={() => setComposing(false)}
+              onChange={(event) => setSuggestion({ ...suggestion, draft: { ...suggestion.draft, trainingText: event.target.value } })}
               onKeyDown={(event) => {
                 if (event.key !== "Enter" || event.nativeEvent.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
                 const field = event.currentTarget;
@@ -125,12 +157,10 @@ export default function CoachChat({ workspace, plan, onApply, valid, embedded = 
           {history.filter((message) => message.role === "assistant").slice(-1).map((message, index) => <p className="coach-assistant-reply" key={index}>{message.text}</p>)}
           {stale && <p role="alert">Der Plan oder Trainingstext wurde seit der Anfrage geändert. Bitte erstelle einen neuen Vorschlag.</p>}
           <div className="coach-actions"><button type="button" className="coach-button coach-button-primary" disabled={stale} onClick={() => {
-            onApplyTraining(suggestion.draft.trainingText ?? ""); setSuggestion(null);
+            onApplyTraining(suggestionText, acceptedReadings); setSuggestion(null);
           }}>In den Editor übernehmen</button><button type="button" className="coach-button" onClick={() => setSuggestion(null)}>Verwerfen</button></div>
-          {trainingDraft?.trim() && <details><summary>Bisheriger Entwurf</summary><TrainingText text={trainingDraft} interpret /></details>}
-        </> : <><p>Der Vorschlag enthält keine Änderung am Trainingstext.</p>
-          {history.filter((message) => message.role === "assistant").slice(-1).map((message, index) => <p className="coach-assistant-reply" key={index}>{message.text}</p>)}</>}
-      </> : trainingDraft?.trim() ? <div className="coach-assistant-preview"><TrainingText text={trainingDraft} interpret /></div> :
+          {trainingDraft?.trim() && <details><summary>Bisheriger Entwurf</summary><TrainingText text={trainingDraft} readings={trainingReadings} interpret /></details>}
+      </> : trainingDraft?.trim() ? <div className="coach-assistant-preview"><TrainingText text={trainingDraft} readings={trainingReadings} interpret /></div> :
         <p className="coach-muted">Hier erscheint dein Trainingsvorschlag.</p>}
     </div>
   </div>;

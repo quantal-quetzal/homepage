@@ -21,7 +21,7 @@ export default function SessionEditor({ plan, workspace, onSave, onDirty }: {
       <TrainingText text={plan.trainingText ?? ""} readings={plan.seriesHints ?? []} interpret={trainingTypeOf(plan) === "swim"} /></> :
       <TrainingEditor text={plan.trainingText ?? ""} readings={plan.seriesHints ?? []} volume={plan.weeklyVolume} unit={plan.volumeUnit} frameDirty={false}
         interpret={trainingTypeOf(plan) === "swim"} onDirty={onDirty}
-        assistant={(draft, apply) => <TrainingAssistantDialog open={assistantOpen} onClose={() => setAssistantOpen(false)} workspace={workspace} plan={plan} draft={draft} onApply={apply} />}
+        assistant={(draft, readings, apply) => <TrainingAssistantDialog open={assistantOpen} onClose={() => setAssistantOpen(false)} workspace={workspace} plan={plan} draft={draft} readings={readings} onApply={apply} />}
         creation={{ settings: null, templates: [], invalid: false, allowEmpty: true, onCancel: cancel }}
         onSave={(trainingText, meters, seriesHints) => {
           onSave(saveSessionText(plan, trainingText, seriesHints, meters)); onDirty(false); setEditing(false); setAssistantOpen(false);

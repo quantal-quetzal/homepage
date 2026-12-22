@@ -210,6 +210,12 @@ export function withReadings(check: DistanceCheck, readings: Reading[]): Distanc
   return { series: ordered, questions, total };
 }
 
+// Confirmations apply only to the exact passage they were made for.
+export function matchingReadings(check: DistanceCheck, readings: Reading[]): Reading[] {
+  const sources = new Set(check.questions.map(({ source }) => source));
+  return readings.filter((reading) => validReading(reading) && sources.has(reading.source));
+}
+
 // The block boundaries are supplied by checkSeries. Offer a local reading only
 // when each remaining line resolves to a plain distance or its continuation.
 export function localSeriesTerms(source: string): Term[] | null {

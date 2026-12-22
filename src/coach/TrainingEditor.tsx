@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { LivePlan } from "./LivePlan";
 import type { Reading } from "./interpretation";
-import { distanceLabel, withReadings } from "./series";
+import { distanceLabel, matchingReadings, withReadings } from "./series";
 import { checkTrainingText, renderPlainTrainingText, renderTrainingText } from "./markdown";
 import { applyMarkdownEdit, continueMarkdownLine } from "./markdownEditing";
 
@@ -21,7 +21,7 @@ export default function TrainingEditor({ text, readings = [], volume, unit, fram
   unit: string;
   frameDirty: boolean;
   interpret?: boolean;
-  assistant?: ((draft: string, onApply: (text: string) => void) => ReactNode) | undefined;
+  assistant?: ((draft: string, readings: Reading[], onApply: (text: string, readings: Reading[]) => void) => ReactNode) | undefined;
   onSave: (text: string, meters: number | undefined, readings: Reading[]) => void;
   onDirty: (dirty: boolean) => void;
 }) {
@@ -32,7 +32,7 @@ export default function TrainingEditor({ text, readings = [], volume, unit, fram
   const [draft, setDraft] = useState(text);
   const [adoption, setAdoption] = useState<string | null>(null);
   const raw = useMemo(() => checkTrainingText(draft), [draft]);
-  const active = interpret ? approved.filter((item) => raw.questions.some((passage) => passage.source === item.source)) : approved;
+  const active = interpret ? matchingReadings(raw, approved) : approved;
   const changed = draft !== text || JSON.stringify(active) !== JSON.stringify(readings);
   const check = withReadings(raw, active);
   const shown = useMemo(() => checkTrainingText(delayText), [delayText]);
@@ -194,6 +194,12 @@ export default function TrainingEditor({ text, readings = [], volume, unit, fram
         }}>{changed || useDistance ? "Änderungen verwerfen" : "Schließen"}</button>}
       </div>
     </form>}
-    {editing && assistant?.(draft, (value) => { setApproved([]); update(value); })}
+    {editing && assistant?.(draft, active, (value, accepted) => {
+      const next = matchingReadings(checkTrainingText(value), accepted);
+      setApproved(next);
+      setAdoption(null);
+      setDraft(value);
+      onDirty(value !== text || JSON.stringify(next) !== JSON.stringify(readings));
+    })}
   </section>;
 }

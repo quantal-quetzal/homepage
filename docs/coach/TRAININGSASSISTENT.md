@@ -1,6 +1,6 @@
 # Trainingsplanassistent
 
-Der Assistent unterstützt Schwimmeinheiten. Er sendet den aktuellen Editorentwurf, den Auftrag und ausgewählten Plankontext an die bestehende Convex-Action und OpenAI. Die Antwort ist ein Vorschlag, der im Dialog überarbeitet, in den Editor übernommen und dort gespeichert werden kann. Persönliche Notizen und individuelle Korrekturen bleiben lokal. Frühere Pläne sind keine Nachweise für Durchführung oder Lernerfolg.
+Der Assistent unterstützt Schwimmeinheiten. Er sendet den aktuellen Editorentwurf, den Auftrag und ausgewählten Plankontext an die bestehende Convex-Action und OpenAI. Die Antwort ist ein Vorschlag, der im Dialog überarbeitet, in den Editor übernommen und dort gespeichert werden kann. Im Vorschlag wird dieselbe Live-Vorschau wie im Editor verwendet: offene Serien bleiben erkennbar, ihre Interpretationen können dort bestätigt werden und werden zusammen mit unveränderten bestehenden Bestätigungen in den Editor übernommen. Bestätigungen gelten nur für exakt passende Textstellen. Persönliche Notizen und individuelle Korrekturen bleiben lokal. Frühere Pläne sind keine Nachweise für Durchführung oder Lernerfolg.
 
 ## Fachliche Leitlinien und Puzzleteile
 

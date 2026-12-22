@@ -5,7 +5,7 @@ import { defaultPrintView } from "../src/coach/printView.ts";
 import { applyPlanWeek, inheritedPlanWeek, planWeekSource, updatePlanWeek } from "../src/coach/planWeek.ts";
 import { saveCalendarSession } from "../src/coach/weekCalendar.ts";
 import { macroGaps, moveMacro, moveMacroByWeek, proposeMacros, timelineWeeks } from "../src/coach/macroTimeline.ts";
-import { localSeriesTerms, withReadings } from "../src/coach/series.ts";
+import { localSeriesTerms, matchingReadings, withReadings } from "../src/coach/series.ts";
 import { calendarEvents, calendarRange, clipRange, rangeScale, timelinePosition, unitDate } from "../src/coach/calendar.ts";
 import { checkTrainingText, renderPlainTrainingText, renderTrainingText } from "../src/coach/markdown.ts";
 import { continueMarkdownLine } from "../src/coach/markdownEditing.ts";
@@ -437,6 +437,20 @@ test("approved interpretations count exactly once and only for the matching pass
   const unit: SeasonPlan = { ...emptyPlan, kind: "Trainingseinheit", trainingText: text, seriesHints: [reading] };
   const saved = readWorkspace({ rootPlan: saison, subplans: [{ id: "unit", parentId: "root", plan: unit }] });
   assert.match(renderTrainingText(text, saved.subplans[0]!.plan.seriesHints), /Strecke · 800 m/);
+});
+
+test("assistant transfer preserves confirmed interpretations only for unchanged passages", () => {
+  const source = "2x(4x50 m Technik + 100 m locker)";
+  const reading = { source, terms: [{ rounds: 2, count: 4, meters: 50 }, { rounds: 2, count: 1, meters: 100 }], origin: "local" as const };
+  const suggestion = "200 m locker\n" + source + "\n100 m ausschwimmen";
+  const check = checkTrainingText(suggestion);
+  const retained = matchingReadings(check, [reading]);
+  assert.deepEqual(retained, [reading]);
+  assert.equal(withReadings(check, retained).total, 900);
+  const changed = checkTrainingText(suggestion.replace("50 m Technik", "75 m Technik"));
+  assert.deepEqual(matchingReadings(changed, retained), []);
+  assert.equal(withReadings(changed, matchingReadings(changed, retained)).total, 300);
+  assert.equal(changed.questions.length, 1);
 });
 
 test("incomplete input, simple shorthand and invented model distances stay local", () => {

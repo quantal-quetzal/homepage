@@ -2,10 +2,11 @@ import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import CoachChat from "./CoachChat";
 import type { SeasonPlan, WorkspaceSnapshot } from "./planning";
+import type { Reading } from "./interpretation";
 
-export default function TrainingAssistantDialog({ open, onClose, workspace, plan, draft, onApply }: {
+export default function TrainingAssistantDialog({ open, onClose, workspace, plan, draft, readings, onApply }: {
   open: boolean; onClose: () => void; workspace: WorkspaceSnapshot; plan: SeasonPlan;
-  draft: string; onApply: (text: string) => void;
+  draft: string; readings: Reading[]; onApply: (text: string, readings: Reading[]) => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -26,6 +27,6 @@ export default function TrainingAssistantDialog({ open, onClose, workspace, plan
       <button className="coach-icon-button" type="button" aria-label="Assistent schließen" onClick={onClose}><X size={18} /></button>
     </div>
     <CoachChat embedded workspace={workspace} plan={plan} onApply={() => {}} valid={() => true}
-      trainingDraft={draft} onApplyTraining={(text) => { onApply(text); onClose(); }} />
+      trainingDraft={draft} trainingReadings={readings} onApplyTraining={(text, accepted) => { onApply(text, accepted); onClose(); }} />
   </dialog>;
 }
