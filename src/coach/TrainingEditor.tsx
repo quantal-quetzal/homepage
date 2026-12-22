@@ -13,7 +13,7 @@ export function TrainingText({ text, readings, interpret = true }: { text: strin
   return <div className="coach-training-text" dangerouslySetInnerHTML={{ __html: interpret ? renderTrainingText(text, readings) : renderPlainTrainingText(text) }} />;
 }
 
-export default function TrainingEditor({ text, readings = [], volume, unit, frameDirty, onSave, onDirty, creation, interpret = true }: {
+export default function TrainingEditor({ text, readings = [], volume, unit, frameDirty, onSave, onDirty, creation, interpret = true, assistant }: {
   creation?: { settings: ReactNode; templates: { label: string; text: string }[]; invalid: boolean; allowEmpty: boolean; onCancel: () => void };
   text: string;
   readings?: Reading[];
@@ -21,6 +21,7 @@ export default function TrainingEditor({ text, readings = [], volume, unit, fram
   unit: string;
   frameDirty: boolean;
   interpret?: boolean;
+  assistant?: ((draft: string, onApply: (text: string) => void) => ReactNode) | undefined;
   onSave: (text: string, meters: number | undefined, readings: Reading[]) => void;
   onDirty: (dirty: boolean) => void;
 }) {
@@ -193,5 +194,6 @@ export default function TrainingEditor({ text, readings = [], volume, unit, fram
         }}>{changed || useDistance ? "Änderungen verwerfen" : "Schließen"}</button>}
       </div>
     </form>}
+    {editing && assistant?.(draft, (value) => { setApproved([]); update(value); })}
   </section>;
 }

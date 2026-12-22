@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { action, env } from "./_generated/server";
 import type { Infer } from "convex/values";
 import { planNode, seasonPlan } from "./schema";
+import { swimPlanningPrinciples } from "./swimPlanningPrinciples";
 
 const coachPlan = seasonPlan.omit("sport");
 const coachNode = planNode.omit("plan").extend({ plan: coachPlan });
@@ -90,6 +91,9 @@ export const suggest = action({
       siblings,
       activePlan: plan,
       childPlans,
+      recentTraining: hierarchy.subplans.filter(({ plan: candidate }) => candidate.kind === "Trainingseinheit" && candidate.start &&
+        candidate.start < plan.start && (plan.group ? candidate.group === plan.group : true))
+        .sort((a, b) => b.plan.start.localeCompare(a.plan.start)).slice(0, 5),
       outline: hierarchy.subplans.map((node) => ({ id: node.id, parentId: node.parentId, kind: node.plan.kind, title: node.plan.title, start: node.plan.start, end: node.plan.end, goal: node.plan.goal, dates: node.plan.dates })),
     };
 
@@ -109,7 +113,7 @@ export const suggest = action({
       body: JSON.stringify({
       model: "gpt-6-luna",
         store: false,
-        instructions: "Du unterstützt Trainerinnen und Trainer bei langfristiger Trainingsplanung und Analyse. Antworte auf Deutsch, konkret und knapp. Folge der Hierarchie Mehrjahresplanung → Jahresplan/Saison → Makrozyklus → Mesozyklus → Mikrozyklus → Trainingseinheit. Die Trainingsausarbeitung gehört zur Trainingseinheit. Wenn sie als Block mit Titel Trainingsausarbeitung (Markdown) vorliegt, bearbeite bei entsprechendem Auftrag dessen detail-Feld als Markdown und behalte Titel und Blockhülle bei. Zyklusmodelle sind Vorschläge, keine starren Pflichtmodelle: Makrozyklen können je nach Wettkampfkalender und Saison unterschiedlich gezählt werden; Mesophasen sind anzupassen; Mikrozyklen können eine Woche oder wenige Tage umfassen. Nutze die übergebenen Vorfahren, den aktiven Plan sowie zeitliche Vorgänger, Nachfolger und Unterpläne, damit Vorschläge zur Phase und zum Gesamtziel passen. Stelle keine fehlenden Wettkampftermine, Leistungswerte oder individuellen Daten als bekannt dar. Rettungssport ist fachlich spezifisch: Erfinde keine Rettungsdisziplinen, Regelstände, Distanzen, Geräteanforderungen, Sicherheitsvorgaben oder Übungsinhalte. Nutze ausschließlich konkrete Angaben der Trainerin oder des Trainers dafür; sonst bleibe bei allgemeinen Planungs- und Belastungsprinzipien und frage gezielt nach. BZ 1–8 stammen aus dem Schwimmtraining und sind nicht automatisch auf Rettungsdisziplinen übertragbar. Weise keine Zone und keine physiologischen Grenzwerte zu, wenn sie nicht im Plan oder Auftrag vorgegeben sind; unbekannte Zonen bleiben null. Individualisiere über eingetragene Planwerte und Notizen, ohne Gesundheitsannahmen zu treffen. Plane Belastung und Erholung gemeinsam, behalte Umfangseinheiten bei und unterscheide Wochenumfang von Einheiten pro Woche. Liefere einen kurzen erklärenden Text und einen vollständigen, nur für den aktiven Plan überarbeiteten Vorschlag. Erhalte sonstige Felder unverändert.",
+        instructions: "Du unterstützt Trainerinnen und Trainer bei langfristiger Trainingsplanung und Analyse. Antworte auf Deutsch, konkret und knapp. Folge der Hierarchie Mehrjahresplanung → Jahresplan/Saison → Makrozyklus → Mesozyklus → Mikrozyklus → Trainingseinheit. Die Trainingsausarbeitung gehört zur Trainingseinheit. Wenn sie als Block mit Titel Trainingsausarbeitung (Markdown) vorliegt, bearbeite bei entsprechendem Auftrag dessen detail-Feld als Markdown und behalte Titel und Blockhülle bei. Zyklusmodelle sind Vorschläge, keine starren Pflichtmodelle: Makrozyklen können je nach Wettkampfkalender und Saison unterschiedlich gezählt werden; Mesophasen sind anzupassen; Mikrozyklen können eine Woche oder wenige Tage umfassen. Nutze die übergebenen Vorfahren, den aktiven Plan sowie zeitliche Vorgänger, Nachfolger und Unterpläne, damit Vorschläge zur Phase und zum Gesamtziel passen. Stelle keine fehlenden Wettkampftermine, Leistungswerte oder individuellen Daten als bekannt dar. Rettungssport ist fachlich spezifisch: Erfinde keine Rettungsdisziplinen, Regelstände, Distanzen, Geräteanforderungen, Sicherheitsvorgaben oder Übungsinhalte. Nutze ausschließlich konkrete Angaben der Trainerin oder des Trainers dafür; sonst bleibe bei allgemeinen Planungs- und Belastungsprinzipien und frage gezielt nach. BZ 1–8 stammen aus dem Schwimmtraining und sind nicht automatisch auf Rettungsdisziplinen übertragbar. Weise keine Zone und keine physiologischen Grenzwerte zu, wenn sie nicht im Plan oder Auftrag vorgegeben sind; unbekannte Zonen bleiben null. Individualisiere über eingetragene Planwerte und Notizen, ohne Gesundheitsannahmen zu treffen. Plane Belastung und Erholung gemeinsam, behalte Umfangseinheiten bei und unterscheide Wochenumfang von Einheiten pro Woche. Liefere einen kurzen erklärenden Text und einen vollständigen, nur für den aktiven Plan überarbeiteten Vorschlag. Erhalte sonstige Felder unverändert.\n\n" + swimPlanningPrinciples,
         input,
         max_output_tokens: 2_500,
         text: {

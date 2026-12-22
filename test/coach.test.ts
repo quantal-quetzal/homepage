@@ -9,6 +9,7 @@ import { localSeriesTerms, withReadings } from "../src/coach/series.ts";
 import { calendarEvents, calendarRange, clipRange, rangeScale, timelinePosition, unitDate } from "../src/coach/calendar.ts";
 import { checkTrainingText, renderPlainTrainingText, renderTrainingText } from "../src/coach/markdown.ts";
 import { continueMarkdownLine } from "../src/coach/markdownEditing.ts";
+import { contextForChat, forChat } from "../src/coach/assistantContext.ts";
 import { highlightIssues, macroPhaseDrafts, seasonMacroDrafts } from "../src/coach/periodization.ts";
 import { destinations, weekSchedule, proposeSessions, placeSessions, calendarWeek, createWeeklyNodes, draftSeason, draftWeek, planningContext } from "../src/coach/quickPlanning.ts";
 import {
@@ -22,6 +23,27 @@ const saison: SeasonPlan = {
   volumeUnit: "km/Woche", sessions: "3", goal: "Technik festigen",
   dates: "20.03.2027 Wettkampf\n12.–13. Juni 2027 · Wettkampf\nTermin offen\n31.02.2027 · Fehler",
 };
+
+test("assistant context includes recent matching swim sessions across weeks and excludes private notes", () => {
+  const session = (title: string, start: string, group: string, type: "swim" | "strength" = "swim"): SeasonPlan => ({
+    ...emptyPlan, kind: "Trainingseinheit", title, start, end: start, group, trainingType: type,
+    trainingText: `200 m ${title}`, individualNote: "privat",
+    adjustments: [{ id: "a", athlete: "Name", volume: "", zone: "", note: "privat" }],
+  });
+  const workspace: WorkspaceSnapshot = { rootPlan: saison, activeNodeId: "current", subplans: [
+    { id: "old-week", parentId: "root", plan: { ...emptyPlan, kind: "Mikrozyklus" } },
+    { id: "week", parentId: "root", plan: { ...emptyPlan, kind: "Mikrozyklus" } },
+    { id: "previous", parentId: "old-week", plan: session("Technik", "2027-01-03", "A") },
+    { id: "other-group", parentId: "old-week", plan: session("Andere", "2027-01-04", "B") },
+    { id: "strength", parentId: "old-week", plan: session("Kraft", "2027-01-05", "A", "strength") },
+    { id: "current", parentId: "week", plan: session("Aktuell", "2027-01-10", "A") },
+  ] };
+  const context = contextForChat(workspace);
+  assert(context.subplans.some(({ id }) => id === "previous"));
+  assert(!context.subplans.some(({ id }) => id === "other-group" || id === "strength"));
+  assert(!JSON.stringify(context).includes("privat"));
+  assert.match(JSON.stringify(forChat(workspace.subplans[2]!.plan)), /200 m Technik/);
+});
 
 test("season drafts follow dated competitions and preserve undated parent entries", () => {
   const count = recommendedChildCount(saison, 0);

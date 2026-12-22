@@ -436,7 +436,7 @@ function CoachWorkspace({ workspace, historyTarget, save, onDraftCopy, confirmLe
                   onClick={() => { if (confirmLeave()) setTemplateId(activeNodeId); }}>Planwoche</button>}
                 <ActionMenu label="Aktionen" items={[
                   { label: "Drucken & exportieren", onSelect: () => switchView("Dokumente") },
-                  ...(import.meta.env.VITE_CONVEX_URL ? [{ label: "Vorschläge holen", onSelect: () => switchView("KI & Ideen") }] : []),
+                  ...(import.meta.env.VITE_CONVEX_URL && !sessionLevel(plan) ? [{ label: "Planungsassistent", onSelect: () => switchView("KI & Ideen") }] : []),
                   ...(active && !isAutomaticWeek(active) ? [{ label: "Duplizieren", onSelect: copy }, { label: "Löschen", onSelect: () => removeNode(active), destructive: true }] : []),
                 ]} />
               </div> : <button className="coach-button" onClick={() => switchView("plan")}>Zurück zum Plan</button>}
@@ -513,7 +513,7 @@ function CoachWorkspace({ workspace, historyTarget, save, onDraftCopy, confirmLe
                 grandparent={parent} inheritedDates={levels.map((level) => blockedText(level.plan)).filter(Boolean).join("\n")}
                 onCancel={() => setShowWizard(false)} onCreate={createChildren} />}
             </div>}
-            {sessionLevel(plan) && <SessionEditor key={`${editorRevision}:${activeNodeId}`} plan={plan}
+            {sessionLevel(plan) && <SessionEditor key={`${editorRevision}:${activeNodeId}`} plan={plan} workspace={workspace}
               onDirty={(dirty) => { setWriting(dirty); onTrainingDirty(dirty); }} onSave={replacePlan} />}
           </>}
           {tab === "KI & Ideen" && <Suspense fallback={<p>KI-Ansicht wird geladen …</p>}><CoachChat embedded workspace={workspace} plan={plan} onApply={replacePlan}

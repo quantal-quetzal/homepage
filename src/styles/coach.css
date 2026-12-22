@@ -570,6 +570,16 @@ body:has(.coach-creation-dialog[open]) { overflow: hidden; }
 .coach-new-training { display: flex; flex-direction: column; min-height: 0; }
 .coach-session-editor .coach-dialog-body { overflow: visible; padding: 0; }
 .coach-session-editor .coach-dialog-actions { padding: .8rem 0 0; }
+.coach-assistant { display: grid; gap: .8rem; margin-top: 1rem; padding: 1rem; border: 1px solid var(--coach-border); border-radius: 6px; background: #f3f7f1; }
+.coach-assistant :is(h3, h4, p) { margin: 0; }
+.coach-assistant details p { margin: .5rem 0; }
+.coach-assistant-reply { white-space: pre-wrap; }
+.coach-assistant .coach-suggestion { background: white; padding: .8rem; margin: 0; }
+@media screen and (min-width: 1350px) {
+  .coach-session-editor .coach-new-training:has(.coach-assistant) { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(20rem, 1fr); gap: 1rem; align-items: start; }
+  .coach-session-editor .coach-assistant { margin-top: 0; }
+}
+@media print { .coach-assistant { display: none; } }
 .coach-new-training .coach-dialog-body { gap: .75rem; }
 .coach-new-training .coach-training-input textarea { min-height: 9rem; height: clamp(9rem, 28dvh, 18rem); }
 .coach-new-training .coach-training-input .coach-format { order: 1; }
