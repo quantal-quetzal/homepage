@@ -10,6 +10,7 @@ import PublicationPage from "./pages/PublicationPage";
 import SoftwarePage from "./pages/SoftwarePage";
 import TrainingPage from "./pages/TrainingPage";
 import WelcomePage from "./pages/WelcomePage";
+import CoachPage from "./pages/CoachPage";
 
 const rootRoute = createRootRoute({
   component: App,
@@ -32,6 +33,12 @@ const trainingRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/personal-training",
   component: TrainingPage,
+});
+
+const coachRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/coach",
+  component: CoachPage,
 });
 
 const dropoutPublicationRoute = createRoute({
@@ -68,6 +75,7 @@ const routeTree = rootRoute.addChildren([
   welcomeRoute,
   softwareRoute,
   trainingRoute,
+  coachRoute,
   dropoutPublicationRoute,
   performancePublicationRoute,
   legacyIndexRoute,

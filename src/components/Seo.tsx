@@ -12,6 +12,7 @@ export default function Seo() {
 
   useEffect(() => {
     const metadata = getSeoMetadata(location.pathname);
+    const privateTool = location.pathname.replace(/\/$/, "") === "/coach";
 
     document.title = metadata.title;
     document.documentElement.lang = metadata.lang;
@@ -46,6 +47,11 @@ export default function Seo() {
       metadata.imageAlt,
     );
     setMeta('link[rel="canonical"]', "href", metadata.canonicalUrl);
+    setMeta(
+      'meta[name="robots"]',
+      "content",
+      privateTool ? "noindex, nofollow" : "index, follow, max-image-preview:large",
+    );
   }, [location.pathname]);
 
   return null;

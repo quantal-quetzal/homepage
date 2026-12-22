@@ -4,6 +4,13 @@
 
 The [personal training toolkit](training/README.md) contains the Felix wordmark, printable session plan and German invoice generator.
 
+## Trainingswerkstatt
+
+The `/coach` route provides local season planning, cycle timelines, a weekly
+calendar, and a training editor. The German documentation covers the current
+workflows, local storage, and the target design for a compact plan view with a
+separate cycle editing mode. See the [Trainingswerkstatt README](docs/coach/README.md).
+
 ## Development
 
 ```sh

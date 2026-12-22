@@ -9,11 +9,11 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "node --test --test-isolation=none test/site.test.ts",
+    "test": "node --test --test-isolation=none test/*.test.ts",
     "check": "pnpm typecheck && pnpm test && pnpm build"
   },
   "keywords": [],
@@ -31,7 +31,9 @@
   },
   "dependencies": {
     "@tanstack/react-router": "^1.171.0",
+    "convex": "^1.52.0",
     "lucide-react": "^1.91.0",
+    "markdown-it": "^15.1.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   }
